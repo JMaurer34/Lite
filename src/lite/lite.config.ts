@@ -7,7 +7,8 @@
  * THE ONE SETTING THE PAGE CANNOT LAUNCH WITHOUT. While it is empty the connect
  * menu opens but says the connection is not live yet, and sends nobody anywhere.
  */
-export const MCP_URL: string = '';
+// Production Wake Lite MCP server on wakepe.com (Streamable HTTP, no sign-in).
+export const MCP_URL: string = 'https://mcp.wakepe.com/mcp';
 
 /** The name people see in their agent */
 export const MCP_NAME = 'Wake Lite';
@@ -88,10 +89,11 @@ export const teamNote = (u: string) =>
   `Could you add Wake Lite to our agent? It connects over MCP as a remote (HTTP) server. The address is ${u} and there is no cost or license.`;
 
 /** Offer an optional email field after someone says the second answer was better. */
-export const OFFER_UPDATES = true;
+// Off until the lite_contacts Supabase migration has been run.
+export const OFFER_UPDATES = false;
 
 export const WAKE_URL = '/';
-export const PRIVACY_URL = '/privacy';
+export const PRIVACY_URL = 'https://www.wakepe.com/privacy';
 
 /**
  * Verified side-by-side results. The evidence section does not render at all

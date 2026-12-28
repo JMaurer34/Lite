@@ -11,6 +11,8 @@ export default defineConfig({
     },
   },
   build: {
+    // own asset folder so /lite can be served under wakepe.com without colliding with the site's /assets
+    assetsDir: 'lite-assets',
     rollupOptions: {
       // two pages: the site at / and the Wake Lite campaign page at /lite
       input: {
