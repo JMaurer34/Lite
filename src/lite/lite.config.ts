@@ -7,7 +7,11 @@
  * THE ONE SETTING THE PAGE CANNOT LAUNCH WITHOUT. While it is empty the connect
  * menu opens but says the connection is not live yet, and sends nobody anywhere.
  */
-export const MCP_URL: string = '';
+// TEST CONNECTOR: a public Vercel preview of the Wake Lite MCP server (ace-mvp
+// branch cursor/wake-lite-v1-3186), no sign-in, 5 tools. The production URL is
+// still to be confirmed. Swap it in here before launch.
+export const MCP_URL: string =
+  'https://ace-mvp-git-cursor-wake-lite-v1-3186-wake8.vercel.app/api/mcp';
 
 /** The name people see in their agent */
 export const MCP_NAME = 'Wake Lite';
