@@ -1,0 +1,800 @@
+.gi {
+  --gi-bg: #070710;
+  --gi-ink: #f5f5f7;
+  --gi-ink-2: rgba(255, 255, 255, 0.55);
+  --gi-steel: rgba(120, 160, 255, 0.5);
+  --gi-steel-2: rgba(120, 160, 255, 0.2);
+  --gi-blue: #7096ff;
+  --gi-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--gi-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.gi *, .gi *::before, .gi *::after { box-sizing: border-box; }
+.gi p, .gi ul { margin: 0; padding: 0; }
+.gi ul { list-style: none; }
+.gi strong { font-weight: 600; color: var(--gi-ink); }
+
+/* ---------- stage ---------- */
+.gi-stage {
+  position: relative;
+  display: grid;
+  /* Fixed side columns and top-anchored rows: the orb and the input column
+     sit at exactly the same spot for every scenario, whatever the output
+     length. Only the output column's bottom edge varies. */
+  grid-template-columns: 260px minmax(260px, 1fr) 440px;
+  align-items: start;
+  column-gap: clamp(24px, 3.5vw, 56px);
+  min-height: 420px;
+  --gi-anchor: 150px;        /* distance from the top of the demo to the Ghost OS block */
+  transition: opacity .5s ease, filter .5s ease;
+}
+.gi-stage.is-exiting .gi-input,
+.gi-stage.is-exiting .gi-output { opacity: 0; filter: blur(4px); }
+.gi-input, .gi-output {
+  position: relative;
+  z-index: 3;
+  transition: opacity .5s ease, filter .5s ease;
+}
+
+/* ---------- Ghost OS core ---------- */
+.gi-core {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--gi-anchor);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.gi-orb {
+  position: relative;
+  width: min(100%, 380px);
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.gi-tick {
+  width: 80px;
+  height: 1px;
+  background: var(--gi-steel-2);
+  opacity: .7;
+}
+.gi-orb-label {
+  position: relative;
+  height: 1.3em;
+  min-width: 14ch;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gi-steel);
+  transition: color .5s ease;
+}
+.gi-orb-label span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  transition: opacity .5s ease, filter .5s ease;
+}
+.gi-l-busy { opacity: 0; filter: blur(3px); }
+.gi-orb-label.is-busy .gi-l-idle { opacity: 0; filter: blur(3px); }
+.gi-orb-label.is-busy .gi-l-busy { opacity: 1; filter: none; }
+
+/* ---------- wires ---------- */
+.gi-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* Live wires draw themselves along the path when switched on */
+.gi-wire {
+  fill: none;
+  stroke: var(--gi-blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(112, 150, 255, .45));
+  transition:
+    stroke-dashoffset .95s cubic-bezier(.4, 0, .2, 1),
+    opacity .45s ease,
+    stroke-width .6s ease;
+}
+.gi-wire--out { transition-duration: .7s, .45s, .6s; transition-timing-function: cubic-bezier(.45, .05, .25, 1), ease, ease; }
+.gi-wire.is-on { stroke-dashoffset: 0; opacity: .85; stroke-width: 2.2; }
+
+/* While interpreting, the input wires stay lit and breathe with the orb */
+.gi-stage.is-processing .gi-wire--in.is-on { animation: gi-wire-breathe 1.3s ease-in-out infinite; }
+/* Once everything has landed, wires rest dimmed */
+.gi-stage.is-settled .gi-wire.is-on { opacity: .28; stroke-width: 1.6; }
+.gi-stage.is-exiting .gi-wire { opacity: 0; transition: opacity .4s ease; }
+
+/* Travelling data pulses */
+.gi-pulse {
+  fill: #fff;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgba(112, 150, 255, 1)) drop-shadow(0 0 12px rgba(112, 150, 255, .6));
+}
+.gi-glow { fill: rgba(112, 150, 255, .3); opacity: 0; }
+.gi-wire.is-on + .gi-glow,
+.gi-wire.is-on + .gi-glow + .gi-pulse { animation: gi-pulse-life .95s ease forwards; }
+.gi-wire--out.is-on + .gi-glow,
+.gi-wire--out.is-on + .gi-glow + .gi-pulse { animation-duration: .7s; }
+@keyframes gi-pulse-life {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  82%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes gi-wire-breathe {
+  0%, 100% { opacity: .5; }
+  50%      { opacity: .95; }
+}
+
+/* Source port lights up as it sends */
+.gi-src.is-sending .gi-port {
+  background: var(--gi-blue);
+  box-shadow: 0 0 8px rgba(112, 150, 255, .9);
+}
+
+/* ---------- orb: interpreting state ---------- */
+.gi-orb-wrap {
+  position: relative;
+  width: min(100%, 290px);   /* kept modest so the whole demo reads, not just the orb */
+  display: grid;
+  place-items: center;
+}
+.gi-orb-wrap .gi-orb { width: 100%; }
+.gi-orb-halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(112, 150, 255, .28) 0%, rgba(112, 150, 255, .08) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity .8s ease;
+  pointer-events: none;
+}
+.gi-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(112, 150, 255, .55);
+  opacity: 0;
+  pointer-events: none;
+}
+.gi-core.is-interpreting .gi-orb-wrap { animation: gi-orb-pulse 1.3s ease-in-out infinite; }
+.gi-core.is-interpreting .gi-orb-halo { opacity: 1; animation: gi-halo-pulse 1.3s ease-in-out infinite; }
+.gi-core.is-interpreting .gi-orb-ring { animation: gi-ring-out 1.3s cubic-bezier(.2, .6, .3, 1) infinite; }
+.gi-core.is-interpreting .gi-orb-label { color: var(--gi-blue); }
+@keyframes gi-orb-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.045); }
+}
+@keyframes gi-halo-pulse {
+  0%, 100% { opacity: .55; }
+  50%      { opacity: 1; }
+}
+@keyframes gi-ring-out {
+  0%   { transform: scale(1);    opacity: .6; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+/* "Interpreting..." dots */
+.gi-dots b { font-weight: inherit; animation: gi-dot 1.3s ease-in-out infinite; opacity: .2; }
+.gi-dots b:nth-child(2) { animation-delay: .2s; }
+.gi-dots b:nth-child(3) { animation-delay: .4s; }
+@keyframes gi-dot {
+  0%, 100% { opacity: .2; }
+  40%      { opacity: 1; }
+}
+
+/* ---------- reveal animation ---------- */
+.gi-r {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(-14px, 0, 0);
+  transition:
+    opacity .6s cubic-bezier(.2, .7, .2, 1),
+    filter .7s cubic-bezier(.2, .7, .2, 1),
+    transform .8s cubic-bezier(.16, 1, .3, 1);
+}
+.gi-input .gi-r { transform: translate3d(0, 6px, 0); }
+.gi--vertical .gi-output .gi-r { transform: translate3d(0, -12px, 0); }
+.gi-r.is-in { opacity: 1; filter: blur(0); transform: none; }
+
+/* ---------- empty Input / Output panels ----------
+   Stand in for each column before Ghost OS delivers content, then fade out
+   as the real content arrives, so the demo reads as a live product view. */
+.gi-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(100%, 150px);
+  height: 210px;             /* portrait, like a panel waiting for content */
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(112, 150, 255, 0.03);          /* --gi-blue, barely there */
+  border: 1px solid rgba(112, 150, 255, 0.26);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.97);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1);
+  pointer-events: none;
+}
+.gi-panel.is-shown { opacity: 1; transform: translate(-50%, -50%); }
+/* The output column starts at the top of the demo, so its panel is placed at
+   the same height as the input panel (the middle of the Ghost OS block). */
+.gi-output > .gi-panel { top: calc(var(--gi-anchor) + var(--gi-orb-y, 170px)); }
+@media (max-width: 900px) {
+  .gi-output > .gi-panel { top: 50%; }
+}
+.gi-panel-label {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: .01em;
+  color: var(--gi-blue);
+  opacity: .6;
+}
+
+
+.gi-input > :not(.gi-panel),
+.gi-output > :not(.gi-panel) { position: relative; z-index: 1; }
+
+/* ---------- input column ---------- */
+.gi-input {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* centred on the orb, not on the whole demo */
+  gap: 24px;
+  margin-top: var(--gi-anchor);
+  min-height: calc(var(--gi-orb-y, 170px) * 2);   /* centred on the orb itself */
+}
+.gi-cap {
+  display: block;
+  font-family: var(--gi-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gi-steel);
+}
+.gi-signal {
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.22;
+  font-weight: 400;
+  letter-spacing: -.012em;
+  color: var(--gi-ink);
+  text-wrap: balance;
+}
+.gi-figure { display: flex; flex-direction: column; gap: 6px; }
+.gi-fig-val { font-size: 15px; color: var(--gi-ink-2); font-variant-numeric: tabular-nums; }
+.gi-fig-val b { color: var(--gi-ink); font-weight: 500; }
+.gi-sources { display: flex; flex-direction: column; gap: 14px; }
+.gi-src { position: relative; display: grid; gap: 4px; padding-right: 22px; }
+.gi-src-metric { font-size: 13.5px; color: var(--gi-ink-2); font-variant-numeric: tabular-nums; }
+.gi-src-metric b { color: var(--gi-ink); font-weight: 500; }
+.gi-port {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--gi-steel);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.gi-src.is-live .gi-port { opacity: 1; }
+
+/* ---------- output column ---------- */
+.gi-output { display: flex; flex-direction: column; gap: 24px; }
+.gi-quant { display: flex; flex-direction: column; gap: 14px; }
+.gi-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; }
+.gi-head-val {
+  font-size: clamp(44px, 4.2vw, 62px);
+  font-weight: 600;
+  line-height: .95;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.gi-head-label { font-size: 15px; color: var(--gi-ink-2); }
+.gi-derived { display: flex; flex-direction: column; gap: 10px; }
+.gi-derived li { display: grid; grid-template-columns: 76px 1fr; column-gap: 14px; align-items: baseline; }
+.gi-d-val { font-size: 24px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gi-d-text { font-size: 14px; line-height: 1.42; color: var(--gi-ink-2); }
+.gi-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--gi-steel);
+  padding-top: 4px;
+}
+.gi-check .gi-cap { font-size: 9.5px; flex-basis: 100%; }
+.gi-check b { color: var(--gi-ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.gi-interp-head {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  transition: letter-spacing 1.1s cubic-bezier(.16, 1, .3, 1);
+}
+.gi-interp-head span { white-space: nowrap; }
+.gi-interp.is-in .gi-interp-head { letter-spacing: .015em; }
+.gi-interp-sup {
+  margin-top: 14px;
+  max-width: 42ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gi-ink-2);
+  opacity: 0;
+  transition: opacity .6s ease .38s;
+}
+.gi-interp.is-in .gi-interp-sup { opacity: 1; }
+
+.gi-priority { display: flex; flex-direction: column; gap: 8px; }
+.gi-priority p {
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.gi-priority strong { color: var(--gi-blue); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.gi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.gi-act { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gi-act-name { font-size: 13.5px; font-weight: 600; }
+.gi-act-amt { font-size: 21px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gi-act-amt small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--gi-ink-2); }
+.gi-act-meta { font-size: 12px; color: var(--gi-steel); }
+.gi-act-steps { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.4; color: var(--gi-ink-2); }
+.gi-act-steps li:first-child { color: var(--gi-ink); }
+
+.gi-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.gi-owner, .gi-delivery { display: flex; flex-direction: column; gap: 8px; }
+.gi-person { font-size: 17px; font-weight: 500; }
+.gi-person span { display: block; font-size: 12px; font-weight: 400; color: var(--gi-steel); margin-top: 1px; }
+.gi-person--sup { font-size: 13.5px; color: var(--gi-ink-2); opacity: 0; transition: opacity .6s ease .32s; }
+.gi-owner.is-in .gi-person--sup { opacity: 1; }
+.gi-delivery ul { display: flex; flex-direction: column; gap: 7px; }
+.gi-delivery li { display: grid; grid-template-columns: 6px 1fr; column-gap: 10px; align-items: baseline; }
+.gi-sys { font-size: 13.5px; color: var(--gi-ink); }
+.gi-dim { grid-column: 2; font-size: 12px; color: var(--gi-steel); }
+.gi-sent {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--gi-steel);
+  transform: translateY(-1px);
+  transition: background-color .4s ease .28s, border-color .4s ease .28s;
+}
+.gi-delivery li.is-in .gi-sent { background: var(--gi-blue); border-color: var(--gi-blue); }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1180px) {
+  .gi-stage { grid-template-columns: 220px minmax(200px, 1fr) 360px; }
+  .gi-actions, .gi-foot { gap: 18px; }
+  .gi-derived li { grid-template-columns: 68px 1fr; }
+  .gi-d-val { font-size: 21px; }
+}
+
+/* ---------- mobile: stack vertically ---------- */
+@media (max-width: 900px) {
+  .gi-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 40px;
+    min-height: 0;
+    --gi-anchor: 0px;
+  }
+  .gi-input { min-height: 260px; justify-content: flex-start; }
+  .gi-flow { display: none; }
+  .gi-input, .gi-output { width: 100%; max-width: 500px; }
+  .gi-orb-wrap { width: min(60vw, 250px); }
+  .gi-core { gap: 16px; }
+  .gi-tick { width: 56px; }
+}
+@media (max-width: 480px) {
+  .gi-actions, .gi-foot { grid-template-columns: 1fr; gap: 20px; }
+  .gi-interp-head { font-size: 28px; }
+}
+
+/* ---------- reduced motion ---------- */
+.gi--still .gi-r,
+.gi--still .gi-interp-head,
+.gi--still .gi-interp-sup,
+.gi--still .gi-person--sup {
+  filter: none;
+  transform: none;
+  transition: opacity .4s ease;
+}
+.gi--still .gi-interp-head { letter-spacing: .015em; }
+@media (prefers-reduced-motion: reduce) {
+  .gi-orb-label span, .gi-flow { transition: none; }
+  .gi-wire { transition: none; }
+  .gi-wire.is-on { opacity: .3; }
+  .gi-pulse, .gi-glow, .gi-orb-ring { display: none; }
+  .gi-core.is-interpreting .gi-orb-wrap, .gi-core.is-interpreting .gi-orb-halo, .gi-dots b { animation: none; }
+}
+
+/* ════════════════════════════════════════════
+   STACKED LAYOUT  (.gi--stacked)
+   Input across the top → Ghost OS centred → Output across the bottom,
+   read left to right as Impact → Diagnosis → Action.
+   ════════════════════════════════════════════ */
+.gi--stacked {
+  max-width: 1180px;
+  padding: 24px 24px 110px;
+}
+.gi--stacked .gi-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-height: 0;
+}
+.gi--stacked .gi-in   { margin-bottom: 128px; }   /* room for the input wires to bend round the orb */
+.gi--stacked .gi-core { margin-bottom: 112px; }   /* room for the output lanes under the orb */
+.gi--stacked .gi-flow { z-index: 0; }             /* wires pass behind the orb */
+.gi--stacked .gi-core { z-index: 1; }
+
+/* ---------- input band ---------- */
+.gi-in {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1040px;
+  height: 150px;             /* fixed, so a longer signal never pushes the orb down */
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr);
+  column-gap: 56px;
+  align-items: end;
+}
+.gi-in-signal { display: flex; flex-direction: column; gap: 10px; }
+.gi--stacked .gi-signal { font-size: clamp(20px, 1.6vw, 24px); }
+.gi--stacked .gi-fig-val { font-size: 13.5px; }
+.gi--stacked .gi-sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.gi--stacked .gi-src {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 0 18px;
+  border-top: 1px solid transparent;
+  transition: border-color .6s ease;
+}
+.gi--stacked .gi-src.is-live { border-top-color: rgba(112, 150, 255, .14); }
+.gi--stacked .gi-src-metric { font-size: 12.5px; color: var(--gi-ink-2); }
+.gi-src-val {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: var(--gi-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* each source's wire leaves from under its centre */
+.gi--stacked .gi-port { top: auto; bottom: -2px; right: auto; left: 50%; margin: 0 0 0 -2px; }
+
+/* ---------- Ghost OS ---------- */
+.gi--stacked .gi-core { margin-top: 0; gap: 20px; }
+.gi--stacked .gi-orb-wrap { width: min(100%, 250px); }
+
+/* ---------- output band ---------- */
+.gi-out {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1080px;
+  min-height: 380px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 52px;
+  align-items: start;
+}
+.gi-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid transparent;
+  transition: border-color .6s ease;
+}
+/* each column's top rule appears as its wire lands */
+.gi-col:has(.gi-col-head.is-in) { border-top-color: rgba(112, 150, 255, .14); }
+.gi-stage.is-exiting .gi-col,
+.gi-stage.is-exiting .gi-src { border-top-color: transparent; }
+/* where the column's wire lands: a small point on its top rule */
+.gi-col-port {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--gi-blue);
+  box-shadow: 0 0 8px rgba(112, 150, 255, .9);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.gi-col:has(.gi-col-head.is-in) .gi-col-port { opacity: 1; }
+.gi-col-head {
+  font-family: var(--gi-mono);
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gi-steel);
+}
+.gi-col-head em { font-style: normal; color: var(--gi-blue); margin-right: 6px; }
+
+.gi--stacked .gi-head-val { font-size: clamp(40px, 3.4vw, 52px); }
+.gi--stacked .gi-interp-head { font-size: clamp(22px, 2vw, 30px); }
+.gi--stacked .gi-priority p { font-size: clamp(17px, 1.4vw, 20px); }
+.gi--stacked .gi-actions { grid-template-columns: 1fr; gap: 16px; }
+.gi-act-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gi--stacked .gi-act-name { font-size: 14px; }
+.gi--stacked .gi-act-amt { font-size: 18px; white-space: nowrap; }
+.gi-act-step { margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--gi-ink-2); }
+.gi--stacked .gi-foot { grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 4px; }
+.gi--stacked .gi-person { font-size: 15px; }
+.gi--stacked .gi-delivery li { grid-template-columns: 6px 1fr; }
+
+/* ---------- empty panels, horizontal ---------- */
+.gi-panel--wide { width: min(100%, 440px); height: 92px; }
+/* Output panel sits where the columns begin, level with where the wires land */
+.gi-out > .gi-panel { top: 70px; }
+
+/* ---------- phones ---------- */
+@media (max-width: 900px) {
+  .gi--stacked .gi-stage { gap: 44px; }
+  .gi--stacked .gi-in, .gi--stacked .gi-core { margin-bottom: 0; }
+  .gi-in { grid-template-columns: 1fr; row-gap: 22px; max-width: 520px; height: auto; }
+  .gi--stacked .gi-sources { grid-template-columns: 1fr; gap: 0; }
+  .gi--stacked .gi-src { padding: 10px 0; }
+  .gi-out { grid-template-columns: 1fr; row-gap: 36px; max-width: 520px; min-height: 0; }
+  .gi--stacked .gi-orb-wrap { width: min(56vw, 220px); }
+}
+
+/* stacked: fade the previous scenario out between runs, keep panels above nothing */
+.gi-in > :not(.gi-panel),
+.gi-out > :not(.gi-panel) { position: relative; z-index: 1; transition: opacity .5s ease, filter .5s ease; }
+.gi-stage.is-exiting .gi-in > :not(.gi-panel),
+.gi-stage.is-exiting .gi-out > :not(.gi-panel) { opacity: 0; filter: blur(4px); }
+
+/* ════════════════════════════════════════════
+   STACKED: quieter wires
+   Pale, fine lines that draw in with a soft light, then dissolve once
+   they've delivered, so only the content stays on screen.
+   ════════════════════════════════════════════ */
+.gi--stacked .gi-wire {
+  stroke: #a9bfff;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 3px rgba(140, 170, 255, .35));
+  transition:
+    stroke-dashoffset 1s cubic-bezier(.45, 0, .2, 1),
+    opacity .6s ease;
+}
+.gi--stacked .gi-wire--out { transition-duration: .9s, .6s; }
+.gi--stacked .gi-wire.is-on { opacity: .42; stroke-width: 1; }
+/* after delivering, each wire slowly fades to nothing */
+.gi--stacked .gi-wire.is-on.is-done {
+  opacity: 0;
+  transition: stroke-dashoffset 1s cubic-bezier(.45, 0, .2, 1), opacity 1.8s ease;
+}
+.gi--stacked.gi .gi-stage.is-processing .gi-wire--in.is-on { animation: none; }
+.gi--stacked .gi-stage.is-settled .gi-wire.is-on { opacity: 0; }
+.gi--stacked .gi-pulse {
+  fill: #eef2ff;
+  filter: drop-shadow(0 0 4px rgba(140, 170, 255, .8));
+}
+.gi--stacked .gi-glow { fill: rgba(140, 170, 255, .16); }
+
+/* ════════════════════════════════════════════
+   STACKED: compact input band
+   Deliberately lighter than the output: the raw data is the "before".
+   ════════════════════════════════════════════ */
+.gi--stacked .gi-in {
+  max-width: 780px;
+  height: 118px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  column-gap: 36px;
+}
+.gi--stacked .gi-in-signal { gap: 6px; }
+.gi--stacked .gi-signal { font-size: clamp(17px, 1.3vw, 19px); line-height: 1.3; }
+.gi--stacked .gi-fig-val { font-size: 12.5px; }
+.gi--stacked .gi-sources { gap: 18px; }
+.gi--stacked .gi-src { gap: 3px; padding: 10px 0 14px; }
+.gi--stacked .gi-src .gi-cap { font-size: 9.5px; }
+.gi--stacked .gi-src-metric { font-size: 11.5px; }
+.gi--stacked .gi-src-val { font-size: 15px; }
+.gi--stacked .gi-in { margin-bottom: 108px; }
+@media (max-width: 900px) {
+  .gi--stacked .gi-in { height: auto; margin-bottom: 0; }
+}
+
+/* No resting dots where the wires start or land: the wires stay invisible
+   anchors, so nothing is left attached to the content. */
+.gi--stacked .gi-port,
+.gi--stacked .gi-col-port { visibility: hidden; }
+
+/* Larger centrepiece: the orb fills the space between input and output */
+.gi--stacked .gi-core { width: 340px; max-width: 100%; }   /* gives the orb a real width to fill */
+.gi--stacked .gi-orb-wrap { width: 340px; max-width: 100%; }
+@media (max-width: 900px) {
+  .gi--stacked .gi-core, .gi--stacked .gi-orb-wrap { width: min(64vw, 260px); }
+}
+
+/* ════════════════════════════════════════════
+   STACKED: tighter package
+   Orb sized to the section, and input / output drawn in close around it.
+   ════════════════════════════════════════════ */
+.gi--stacked .gi-core,
+.gi--stacked .gi-orb-wrap { width: 256px; max-width: 100%; }
+.gi--stacked .gi-core { gap: 14px; margin-bottom: 60px; }
+.gi--stacked .gi-in { margin-bottom: 70px; }
+.gi--stacked.gi { padding-top: 8px; padding-bottom: 90px; }
+.gi-out > .gi-panel { top: 48px; }
+@media (max-width: 900px) {
+  .gi--stacked .gi-core, .gi--stacked .gi-orb-wrap { width: min(60vw, 230px); }
+  .gi--stacked .gi-core, .gi--stacked .gi-in { margin-bottom: 0; }
+}
+
+/* Short branches draw quickly; the one main input line takes its time */
+.gi--stacked .gi-wire--in:not(.gi-wire--trunk) { transition-duration: .42s, .6s; }
+.gi--stacked .gi-wire--in:not(.gi-wire--trunk) + .gi-glow,
+.gi--stacked .gi-wire--in:not(.gi-wire--trunk) + .gi-glow + .gi-pulse { animation-duration: .42s; }
+.gi--stacked .gi-wire--trunk { transition-duration: 1.5s, .6s; }
+.gi--stacked .gi-wire--trunk + .gi-glow,
+.gi--stacked .gi-wire--trunk + .gi-glow + .gi-pulse { animation-duration: 1.5s; }
+.gi--stacked .gi-wire--trunk.is-on.is-done { transition: stroke-dashoffset 1.5s cubic-bezier(.45, 0, .2, 1), opacity 1.8s ease; }
+
+/* A little less space between the demo's output and the closing section */
+.gi--stacked.gi { padding-bottom: 36px; }
+
+/* The whole demo rises softly into place as it scrolls into view */
+.gi--stacked {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 1.3s cubic-bezier(.22, 1, .36, 1), transform 1.4s cubic-bezier(.22, 1, .36, 1);
+}
+.gi--stacked.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gi--stacked { opacity: 1; transform: none; }
+}
+
+/* ---------- input bundle: strands blend as one line ---------- */
+.gi-in-bundle {
+  opacity: .42;
+  filter: drop-shadow(0 0 3px rgba(140, 170, 255, .35));
+  transition: opacity 1.8s ease;
+}
+.gi-in-bundle.is-done,
+.gi-stage.is-exiting .gi-in-bundle { opacity: 0; }
+.gi--stacked .gi-in-bundle .gi-wire { filter: none; }
+.gi--stacked .gi-in-bundle .gi-wire.is-on,
+.gi--stacked .gi-in-bundle .gi-wire.is-on.is-done { opacity: 1; }
+.gi--stacked .gi-stage.is-settled .gi-in-bundle .gi-wire.is-on { opacity: 1; }
+.gi-in-pulses.is-on > .gi-glow,
+.gi-in-pulses.is-on > .gi-pulse { animation: gi-pulse-life var(--dur, 1s) ease forwards; }
+
+/* ════════════════════════════════════════════
+   STACKED DEMO — PHONES ONLY
+   ════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .gi--stacked.gi { padding: 0 18px 24px; }
+  .gi--stacked .gi-stage { gap: 40px; }
+  .gi--stacked .gi-flow { display: block; }              /* show the two vertical wires */
+  .gi--stacked .gi-core,
+  .gi--stacked .gi-orb-wrap { width: min(50vw, 190px); }
+  .gi--stacked .gi-core { gap: 10px; }
+  .gi--stacked .gi-orb-label { font-size: 13px; }
+  .gi--stacked .gi-in {
+    grid-template-columns: 1fr;       /* signal on top, the sources in a row beneath */
+    height: auto;
+    row-gap: 16px;
+    max-width: 520px;
+  }
+  .gi--stacked .gi-in-signal { gap: 4px; }
+  .gi--stacked .gi-sources { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gi--stacked .gi-src { padding: 8px 0 0; }
+  .gi--stacked .gi-src-val { font-size: 13.5px; }
+  .gi--stacked .gi-src-metric { font-size: 11px; }
+  .gi-out { row-gap: 26px; }
+  .gi-col { gap: 12px; padding-top: 14px; }
+  .gi--stacked .gi-head-val { font-size: 36px; }
+  .gi--stacked .gi-derived { gap: 8px; }
+  .gi--stacked .gi-derived li { grid-template-columns: 62px 1fr; }
+  .gi--stacked .gi-d-val { font-size: 19px; }
+  .gi--stacked .gi-d-text { font-size: 13px; }
+  .gi--stacked .gi-interp-head { font-size: 22px; }
+  .gi--stacked .gi-interp-sup { margin-top: 8px; font-size: 13px; }
+  .gi--stacked .gi-priority p { font-size: 16px; }
+  .gi--stacked .gi-actions { gap: 12px; }
+  .gi--stacked .gi-panel--wide { width: min(100%, 300px); height: 76px; }
+  .gi-out > .gi-panel { top: 40px; }
+}
+
+/* ════════════════════════════════════════════
+   STACKED DEMO — PHONES, round 2: a compact, two-across output
+   Impact and Diagnosis side by side; Action runs full width beneath,
+   with its two accounts side by side.
+   ════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .gi-out {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 22px;
+  }
+  .gi-col[data-wire="action"] { grid-column: 1 / -1; }
+  .gi-col { gap: 10px; padding-top: 12px; }
+  .gi-col-head { font-size: 9.5px; letter-spacing: .14em; }
+
+  .gi--stacked .gi-head { column-gap: 8px; }
+  .gi--stacked .gi-head-val { font-size: 30px; }
+  .gi--stacked .gi-head-label { font-size: 12px; }
+  .gi--stacked .gi-derived li { grid-template-columns: 1fr; row-gap: 2px; }
+  .gi--stacked .gi-d-val { font-size: 16px; }
+  .gi--stacked .gi-d-text { font-size: 11.5px; line-height: 1.4; }
+  .gi--stacked .gi-check { font-size: 11px; gap: 2px 10px; }
+
+  .gi--stacked .gi-interp-head { font-size: 17px; }
+  .gi--stacked .gi-interp-sup { font-size: 11.5px; line-height: 1.4; }
+  .gi--stacked .gi-priority { gap: 4px; }
+  .gi--stacked .gi-priority p { font-size: 14px; line-height: 1.3; }
+
+  .gi--stacked .gi-actions { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gi-act-line { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .gi--stacked .gi-act-name { font-size: 12.5px; }
+  .gi--stacked .gi-act-amt { font-size: 16px; }
+  .gi--stacked .gi-act-meta { font-size: 11px; }
+  .gi-act-step { font-size: 11.5px; }
+  .gi--stacked .gi-foot { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gi--stacked .gi-person { font-size: 13.5px; }
+  .gi--stacked .gi-sys { font-size: 12.5px; }
+}
+
+/* Hidden sizing probes: every scenario laid out once, invisibly, so the demo
+   can be sized to the tallest one. They never show or take up space. */
+.gi-probe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.gi-probe-set { display: flex; flex-direction: column; align-items: center; }
+.gi-probe .gi-in, .gi-probe .gi-out { margin: 0; flex: none; }
+.gi-probe .gi-panel { display: none; }
