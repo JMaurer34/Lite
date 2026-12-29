@@ -52,37 +52,37 @@ export const CLIENTS: Client[] = [
   },
   {
     id: 'chatgpt', name: 'ChatGPT', img: 'logos/ai/openai.png', mode: 'paste',
-    href: () => 'https://chatgpt.com/plugins',
-    steps: ['Select the plus button, then Add custom MCP server.', 'Name it Wake Lite and paste the address as the Server URL.', 'Select Create as a plugin, then install it.'],
+    href: () => 'https://chatgpt.com/#settings/Connectors',
+    steps: ['In ChatGPT, turn on developer mode in Settings, then Apps & Connectors, then Advanced settings.', 'Go to Settings, then Connectors, then Create.', 'Paste the address as the Connector URL.'],
     note: 'Some plans and workspaces need an admin to allow this.',
   },
   {
     id: 'gemini', name: 'Gemini', img: 'logos/ai/gemini.png', mode: 'paste',
-    href: () => 'https://gemini.google.com/apps',
-    steps: ['Under Custom apps, choose Add a custom app.', 'Paste the address and select Next.', 'Follow the prompts to finish.'],
+    href: () => 'https://gemini.google.com',
+    steps: ['In Gemini, open Settings, then Connected Apps.', 'Choose Add a custom app and paste the address.'],
     note: 'Google currently offers this in the US, on personal accounts.',
   },
   {
     id: 'copilot', name: 'Copilot Studio', img: 'logos/microsoft-copilot.png', mode: 'paste',
-    href: () => 'https://copilotstudio.microsoft.com/',
-    steps: ['Open your agent, go to Tools and select Add a tool.', 'Choose Model Context Protocol.', 'Name it Wake Lite and paste the address as the Server URL.'],
+    href: () => 'https://copilotstudio.microsoft.com',
+    steps: ['In Copilot Studio, open an agent, then go to Tools, then Add.', 'Choose Model Context Protocol and paste the address.'],
+    note: 'Copilot Studio needs a work account.',
   },
   {
     id: 'grok', name: 'Grok', img: 'logos/ai/grok.png', mode: 'paste',
     href: () => 'https://grok.com/connectors',
-    steps: ['Select New Connector, then Custom.', 'Paste the address.', 'Finish any sign-in it asks for.'],
+    steps: ['In Grok connectors, choose New Connector, then Custom.', 'Paste the address.'],
   },
   {
     id: 'muse', name: 'Muse', img: 'logos/ai/muse.png', mode: 'paste',
-    href: () => 'https://muse.ai/',
-    // Muse has no form for this: people ask for the connector in a chat
-    message: (u) => `Create a custom connector for this remote MCP server, then connect to it. Name: ${MCP_NAME}. Transport: streamable HTTP. Address: ${u}`,
-    steps: ['Paste the message into a chat with Muse and send it.', 'Approve the connector when Muse asks.'],
+    href: () => '',
+    steps: ['Add a remote MCP server and paste the address.', 'Choose Streamable HTTP and no auth.'],
     note: 'Muse is not available in every country yet.',
   },
 ];
 
 /** For any other agent */
+export const OTHER_STEPS = ['Add a remote MCP server and paste the address.', 'Choose Streamable HTTP and no auth.'];
 export const configFile = (u: string) => JSON.stringify({ mcpServers: { [MCP_KEY]: httpConfig(u) } }, null, 2);
 export const terminalCommand = (u: string) => `claude mcp add --transport http ${MCP_KEY} ${u}`;
 export const teamNote = (u: string) =>

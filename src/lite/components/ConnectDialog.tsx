@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { X, ArrowLeft, ArrowUpRight, Copy, Check } from 'lucide-react';
 import {
-  ADDRESS, CLIENTS, FIRST_QUESTION, IS_PREVIEW, MCP_URL, OFFER_UPDATES, PRIVACY_URL, WAKE_URL,
+  ADDRESS, CLIENTS, FIRST_QUESTION, OTHER_STEPS, IS_PREVIEW, MCP_URL, OFFER_UPDATES, PRIVACY_URL, WAKE_URL,
   configFile, teamNote, terminalCommand, type Client,
 } from '../lite.config';
 import { track } from '../lib/analytics';
@@ -65,16 +65,69 @@ function ClientPanel({ client, opened, onConnected }: { client: Client; opened: 
   );
 }
 
-function OtherPanel({ onConnected }: { onConnected: () => void }) {
+type CopyState = 'idle' | 'ok' | 'failed';
+interface CopyControl {
+  state: CopyState;
+  copy: () => void;
+}
+
+function CopyFeedback({ copy }: { copy: CopyControl }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <p className={'cd-copied' + (copy.state === 'ok' ? '' : ' cd-copied--empty')} role="status">
+        {copy.state === 'ok' && <><Check aria-hidden />Copied</>}
+      </p>
+      {copy.state === 'failed' && (
+        <div className="cd-fallback">
+          <label htmlFor="cd-fallback-address">Could not copy. Select the address below and copy it yourself.</label>
+          <div className="cd-fallback-row">
+            <input id="cd-fallback-address" ref={input} type="text" readOnly value={MCP_URL}
+              onFocus={(e) => e.currentTarget.select()} onClick={(e) => e.currentTarget.select()} />
+            <button type="button" aria-label="Copy address" onClick={() => {
+              input.current?.select();
+              copy.copy();
+            }}><Copy aria-hidden />Copy</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function PastePanel({ client, copy, onConnected }: { client: Client; copy: CopyControl; onConnected: () => void }) {
+  const small = window.matchMedia('(max-width: 599.98px)').matches;
+  if (!ADDRESS) return <Closed />;
+  const href = client.href(MCP_URL);
+  return (
+    <>
+      <CopyFeedback copy={copy} />
+      {small && client.computer && <p className="cd-closed">Adding Wake Lite to {client.name} takes a computer. Open this page on one to continue.</p>}
+      <ol className="cd-steps">{client.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      {href ? (
+        <a className="go cd-paste-action" href={href} target="_blank" rel="noopener" onClick={() => {
+          copy.copy();
+          track('lite_client_open', { client: client.id });
+        }}>
+          Copy address and open {client.name}<ArrowUpRight aria-hidden />
+        </a>
+      ) : (
+        <button type="button" className="go cd-paste-action" onClick={copy.copy}>Copy address<Copy aria-hidden /></button>
+      )}
+      {client.note && <p className="cd-small">{client.note}</p>}
+      <button type="button" className="cd-next" onClick={onConnected}>It’s connected</button>
+    </>
+  );
+}
+
+function OtherPanel({ copy, onConnected }: { copy: CopyControl; onConnected: () => void }) {
   if (!ADDRESS) return <Closed />;
   return (
     <>
-      <p className="cd-text">
-        Wake Lite connects through MCP, the open standard agents use to work with other tools.
-        If your agent supports it, this address is all it needs.
-      </p>
-      <p className="cd-label">Address (remote, HTTP)</p>
-      <CopyRow text={ADDRESS} what="address" />
+      <CopyFeedback copy={copy} />
+      <ol className="cd-steps">{OTHER_STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
+      <button type="button" className="go" onClick={copy.copy}>Copy address<Copy aria-hidden /></button>
+      <div className="cd-other-more">
       <details className="cd-more">
         <summary>Settings file</summary>
         <CopyRow text={configFile(ADDRESS)} what="settings file" multi />
@@ -88,6 +141,7 @@ function OtherPanel({ onConnected }: { onConnected: () => void }) {
         <summary>Someone else runs our agent</summary>
         <CopyRow text={teamNote(ADDRESS)} what="team note" multi words />
       </details>
+      </div>
       <button type="button" className="cd-next" onClick={onConnected}>It’s connected</button>
     </>
   );
@@ -163,6 +217,26 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
   const [opened, setOpened] = useState('');
   const [agent, setAgent] = useState('');
   const client = CLIENTS.find((c) => c.id === view);
+  const [copy, setCopy] = useState<{ id: string; state: CopyState }>({ id: '', state: 'idle' });
+  const copyAttempt = useRef(0);
+  const clearCopy = () => {
+    copyAttempt.current += 1;
+    setCopy({ id: '', state: 'idle' });
+  };
+  const startCopy = (id: string) => {
+    if (!MCP_URL) return;
+    const attempt = ++copyAttempt.current;
+    setCopy({ id, state: 'idle' });
+    copyText(MCP_URL).then((ok) => {
+      if (attempt !== copyAttempt.current) return;
+      setCopy({ id, state: ok ? 'ok' : 'failed' });
+      if (ok) track('lite_address_copy', { what: 'address' });
+    });
+  };
+  const copyControl: CopyControl = {
+    state: copy.id === view ? copy.state : 'idle',
+    copy: () => { if (view) startCopy(view); },
+  };
 
   useEffect(() => {
     const d = ref.current;
@@ -177,21 +251,25 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
     track('lite_client_select', { client: c.id, place: 'menu' });
     const real = c.mode === 'link' && ADDRESS;
     if (real) { track('lite_client_open', { client: c.id }); setOpened(c.id); } // the link itself opens the agent
-    else e.preventDefault();
+    else if (ADDRESS && MCP_URL) {
+      startCopy(c.id);
+      if (c.href(MCP_URL)) track('lite_client_open', { client: c.id });
+    } else e.preventDefault();
     onView(c.id);
   };
+  const close = () => { clearCopy(); onClose(); };
   const connected = () => { track('lite_connect_confirm', { client: view }); onView('done'); };
 
   const title = view === 'done' ? 'Now ask it something' : view === 'other' ? 'Your own agent' : client ? client.name : 'Where do you work?';
 
   return (
-    <dialog ref={ref} className="cd" aria-labelledby="cd-title" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+    <dialog ref={ref} className="cd" aria-labelledby="cd-title" onClose={close} onClick={(e) => { if (e.target === ref.current) close(); }}>
       <div className="cd-in">
         <div className="cd-top">
-          {view && view !== 'menu' && <button type="button" className="cd-icon" aria-label="Back to all agents" onClick={() => onView('menu')}><ArrowLeft aria-hidden /></button>}
+          {view && view !== 'menu' && <button type="button" className="cd-icon" aria-label="Back to all agents" onClick={() => { clearCopy(); onView('menu'); }}><ArrowLeft aria-hidden /></button>}
           {client && <Mark client={client} />}
           <h2 id="cd-title" ref={titleRef} tabIndex={-1}>{title}</h2>
-          <button type="button" className="cd-icon cd-x" aria-label="Close" onClick={onClose}><X aria-hidden /></button>
+          <button type="button" className="cd-icon cd-x" aria-label="Close" onClick={close}><X aria-hidden /></button>
         </div>
 
         {IS_PREVIEW && !MCP_URL && view !== 'done' && (
@@ -206,19 +284,23 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
                 const outside = c.href(ADDRESS).startsWith('https:') ? { target: '_blank', rel: 'noopener' } : {};
                 return c.mode === 'link' && ADDRESS ? (
                   <a key={c.id} className="cd-tile" href={c.href(ADDRESS)} {...outside} onClick={(e) => pick(c, e)}><Mark client={c} />{c.name}</a>
+                ) : c.mode === 'paste' && MCP_URL && c.href(MCP_URL) ? (
+                  <a key={c.id} className="cd-tile" href={c.href(MCP_URL)} target="_blank" rel="noopener" onClick={(e) => pick(c, e)}><Mark client={c} />{c.name}</a>
                 ) : (
                   <button key={c.id} type="button" className="cd-tile" onClick={(e) => pick(c, e)}><Mark client={c} />{c.name}</button>
                 );
               })}
             </div>
-            <button type="button" className="cd-other" onClick={() => { track('lite_client_select', { client: 'other', place: 'menu' }); onView('other'); }}>
+            <button type="button" className="cd-other" onClick={() => { track('lite_client_select', { client: 'other', place: 'menu' }); startCopy('other'); onView('other'); }}>
               <span>Connect a different agent<small>Custom builds, internal tools, anything that supports MCP</small></span>
               <ArrowUpRight aria-hidden />
             </button>
           </>
         )}
-        {client && <ClientPanel key={client.id} client={client} opened={opened === client.id} onConnected={connected} />}
-        {view === 'other' && <OtherPanel onConnected={connected} />}
+        {client && (client.mode === 'link'
+          ? <ClientPanel key={client.id} client={client} opened={opened === client.id} onConnected={connected} />
+          : <PastePanel key={client.id} client={client} copy={copyControl} onConnected={connected} />)}
+        {view === 'other' && <OtherPanel copy={copyControl} onConnected={connected} />}
         {view === 'done' && <DonePanel agent={agent} />}
       </div>
     </dialog>
