@@ -8,6 +8,7 @@ import { track } from '../lib/analytics';
 import { copyText } from '../lib/copy';
 import { isEmail, saveEmail } from '../lib/updates';
 import Mark from './Mark';
+import StepGuide, { GUIDES, openAgent } from './StepGuide';
 
 /** 'menu', 'other', 'done' or an agent's id */
 export type View = string;
@@ -95,24 +96,30 @@ function CopyFeedback({ copy }: { copy: CopyControl }) {
   );
 }
 
-function PastePanel({ client, copy, onConnected }: { client: Client; copy: CopyControl; onConnected: () => void }) {
+function PastePanel({ client, copy, guide, onGuide, onConnected }: { client: Client; copy: CopyControl; guide: boolean; onGuide: () => void; onConnected: () => void }) {
   const small = window.matchMedia('(max-width: 599.98px)').matches;
   if (!ADDRESS) return <Closed />;
   const href = client.href(MCP_URL);
+  if (guide && GUIDES[client.id]) {
+    return <StepGuide guide={GUIDES[client.id]} copyFailed={copy.state === 'failed'} onConnected={onConnected} />;
+  }
   return (
     <>
       <CopyFeedback copy={copy} />
       {small && client.computer && <p className="cd-closed">Adding Wake Lite to {client.name} takes a computer. Open this page on one to continue.</p>}
       <ol className="cd-steps">{client.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       {href ? (
-        <a className="go cd-paste-action" href={href} target="_blank" rel="noopener" onClick={() => {
+        <a className="go cd-paste-action" href={href} target="_blank" rel="noopener" onClick={(e) => {
+          e.preventDefault();
           copy.copy();
+          openAgent(href);
           track('lite_client_open', { client: client.id });
+          onGuide();
         }}>
           Copy address and open {client.name}<ArrowUpRight aria-hidden />
         </a>
       ) : (
-        <button type="button" className="go cd-paste-action" onClick={copy.copy}>Copy address<Copy aria-hidden /></button>
+        <button type="button" className="go cd-paste-action" onClick={() => { copy.copy(); onGuide(); }}>Copy address<Copy aria-hidden /></button>
       )}
       {client.note && <p className="cd-small">{client.note}</p>}
       <button type="button" className="cd-next" onClick={onConnected}>It’s connected</button>
@@ -120,13 +127,9 @@ function PastePanel({ client, copy, onConnected }: { client: Client; copy: CopyC
   );
 }
 
-function OtherPanel({ copy, onConnected }: { copy: CopyControl; onConnected: () => void }) {
+function OtherPanel({ copy, guide, onGuide, onConnected }: { copy: CopyControl; guide: boolean; onGuide: () => void; onConnected: () => void }) {
   if (!ADDRESS) return <Closed />;
-  return (
-    <>
-      <CopyFeedback copy={copy} />
-      <ol className="cd-steps">{OTHER_STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
-      <button type="button" className="go" onClick={copy.copy}>Copy address<Copy aria-hidden /></button>
+  const extras = (
       <div className="cd-other-more">
       <details className="cd-more">
         <summary>Settings file</summary>
@@ -142,6 +145,16 @@ function OtherPanel({ copy, onConnected }: { copy: CopyControl; onConnected: () 
         <CopyRow text={teamNote(ADDRESS)} what="team note" multi words />
       </details>
       </div>
+  );
+  if (guide) {
+    return <StepGuide guide={GUIDES.other} copyFailed={copy.state === 'failed'} onConnected={onConnected} extra={extras} />;
+  }
+  return (
+    <>
+      <CopyFeedback copy={copy} />
+      <ol className="cd-steps">{OTHER_STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
+      <button type="button" className="go" onClick={() => { copy.copy(); onGuide(); }}>Copy address<Copy aria-hidden /></button>
+      {extras}
       <button type="button" className="cd-next" onClick={onConnected}>It’s connected</button>
     </>
   );
@@ -216,6 +229,7 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [opened, setOpened] = useState('');
   const [agent, setAgent] = useState('');
+  const [guide, setGuide] = useState(false);
   const client = CLIENTS.find((c) => c.id === view);
   const [copy, setCopy] = useState<{ id: string; state: CopyState }>({ id: '', state: 'idle' });
   const copyAttempt = useRef(0);
@@ -253,20 +267,27 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
     if (real) { track('lite_client_open', { client: c.id }); setOpened(c.id); } // the link itself opens the agent
     else if (ADDRESS && MCP_URL) {
       startCopy(c.id);
-      if (c.href(MCP_URL)) track('lite_client_open', { client: c.id });
+      const href = c.href(MCP_URL);
+      if (href) {
+        e.preventDefault();
+        openAgent(href);
+        track('lite_client_open', { client: c.id });
+      }
+      setGuide(true);
     } else e.preventDefault();
     onView(c.id);
   };
-  const close = () => { clearCopy(); onClose(); };
+  const close = () => { clearCopy(); setGuide(false); onClose(); };
   const connected = () => { track('lite_connect_confirm', { client: view }); onView('done'); };
 
-  const title = view === 'done' ? 'Now ask it something' : view === 'other' ? 'Your own agent' : client ? client.name : 'Where do you work?';
+  const guideName = view === 'other' ? 'your agent' : client && client.mode !== 'link' ? client.name : '';
+  const title = view === 'done' ? 'Now ask it something' : guide && guideName ? 'Now in ' + guideName : view === 'other' ? 'Your own agent' : client ? client.name : 'Where do you work?';
 
   return (
     <dialog ref={ref} className="cd" aria-labelledby="cd-title" onClose={close} onClick={(e) => { if (e.target === ref.current) close(); }}>
       <div className="cd-in">
         <div className="cd-top">
-          {view && view !== 'menu' && <button type="button" className="cd-icon" aria-label="Back to all agents" onClick={() => { clearCopy(); onView('menu'); }}><ArrowLeft aria-hidden /></button>}
+          {view && view !== 'menu' && <button type="button" className="cd-icon" aria-label="Back to all agents" onClick={() => { clearCopy(); setGuide(false); onView('menu'); }}><ArrowLeft aria-hidden /></button>}
           {client && <Mark client={client} />}
           <h2 id="cd-title" ref={titleRef} tabIndex={-1}>{title}</h2>
           <button type="button" className="cd-icon cd-x" aria-label="Close" onClick={close}><X aria-hidden /></button>
@@ -291,7 +312,7 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
                 );
               })}
             </div>
-            <button type="button" className="cd-other" onClick={() => { track('lite_client_select', { client: 'other', place: 'menu' }); startCopy('other'); onView('other'); }}>
+            <button type="button" className="cd-other" onClick={() => { track('lite_client_select', { client: 'other', place: 'menu' }); startCopy('other'); setGuide(true); onView('other'); }}>
               <span>Connect a different agent<small>Custom builds, internal tools, anything that supports MCP</small></span>
               <ArrowUpRight aria-hidden />
             </button>
@@ -299,8 +320,8 @@ export default function ConnectDialog({ view, onView, onClose }: { view: View | 
         )}
         {client && (client.mode === 'link'
           ? <ClientPanel key={client.id} client={client} opened={opened === client.id} onConnected={connected} />
-          : <PastePanel key={client.id} client={client} copy={copyControl} onConnected={connected} />)}
-        {view === 'other' && <OtherPanel copy={copyControl} onConnected={connected} />}
+          : <PastePanel key={client.id} client={client} copy={copyControl} guide={guide} onGuide={() => setGuide(true)} onConnected={connected} />)}
+        {view === 'other' && <OtherPanel copy={copyControl} guide={guide} onGuide={() => setGuide(true)} onConnected={connected} />}
         {view === 'done' && <DonePanel agent={agent} />}
       </div>
     </dialog>

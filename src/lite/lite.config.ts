@@ -52,26 +52,27 @@ export const CLIENTS: Client[] = [
   },
   {
     id: 'chatgpt', name: 'ChatGPT', img: 'logos/ai/openai.png', mode: 'paste',
-    href: () => 'https://chatgpt.com/#settings/Connectors',
-    steps: ['In ChatGPT, turn on developer mode in Settings, then Apps & Connectors, then Advanced settings.', 'Go to Settings, then Connectors, then Create.', 'Paste the address as the Connector URL.'],
+    // Current Plugins flow, checked 28 December 2026. UNVERIFIED: exact Plugins URL.
+    href: () => 'https://chatgpt.com/plugins',
+    steps: ['Select the plus button, then Add custom MCP server.', 'Name it Wake Lite and paste the address as the Server URL.', 'Select Create as a plugin, then install it.'],
     note: 'Some plans and workspaces need an admin to allow this.',
   },
   {
     id: 'gemini', name: 'Gemini', img: 'logos/ai/gemini.png', mode: 'paste',
     href: () => 'https://gemini.google.com',
-    steps: ['In Gemini, open Settings, then Connected Apps.', 'Choose Add a custom app and paste the address.'],
-    note: 'Google currently offers this in the US, on personal accounts.',
+    steps: ['Open Settings, then Connected Apps.', 'Under Custom apps, choose Add a custom app.', 'Paste the address and select Next.'],
+    note: 'Custom apps need a personal Google account.',
   },
   {
     id: 'copilot', name: 'Copilot Studio', img: 'logos/microsoft-copilot.png', mode: 'paste',
     href: () => 'https://copilotstudio.microsoft.com',
-    steps: ['In Copilot Studio, open an agent, then go to Tools, then Add.', 'Choose Model Context Protocol and paste the address.'],
+    steps: ['Open your agent and go to Tools.', 'Select Add a tool, then New tool.', 'Select Model Context Protocol.', 'Name it Wake Lite, paste the address as the Server URL, and select Create.'],
     note: 'Copilot Studio needs a work account.',
   },
   {
     id: 'grok', name: 'Grok', img: 'logos/ai/grok.png', mode: 'paste',
     href: () => 'https://grok.com/connectors',
-    steps: ['In Grok connectors, choose New Connector, then Custom.', 'Paste the address.'],
+    steps: ['Select New Connector, then Custom.', 'Paste the address as the server URL.', 'Finish any sign-in it asks for.'],
   },
   {
     id: 'muse', name: 'Muse', img: 'logos/ai/muse.png', mode: 'paste',
