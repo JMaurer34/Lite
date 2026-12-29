@@ -153,3 +153,25 @@ export const HERO: Record<string, HeroMessage> = {
     lede: 'Wake Lite is a free first look at the intelligence organizations license from Wake, inside the AI platform you already use.',
   },
 };
+/* ── /lite/next: the page the Wake Lite funnel links to ──
+   Links look like /lite/next?tool=…&signal=…&stage=…&utm_…&ref=…
+   (see docs/wake-lite/funnel.md on the ace-mvp branch wake-lite-funnel).
+   The main CTA is still undecided. Change PRIMARY_CTA below to swap it. */
+
+export type CtaMode = 'trial' | 'demo' | 'connect';
+
+/** SWAP THE MAIN CTA HERE: 'trial' | 'demo' | 'connect' */
+export const PRIMARY_CTA: CtaMode = 'demo';
+
+export interface Cta { label: string; href: string; external?: boolean; placeholder?: boolean }
+
+export const NEXT_CTA: Record<CtaMode, Cta> = {
+  // PLACEHOLDER: there is no trial signup URL yet. Replace href before using 'trial'.
+  trial: { label: 'Start a Wake trial', href: '#trial-placeholder', placeholder: true },
+  // Existing Wake booking on the resource hub.
+  demo: { label: 'Book a Wake demo', href: 'https://www.wakepe.com/hub', external: true },
+  connect: { label: 'Connect Wake Lite', href: '/lite#connect' },
+};
+
+/** Where the funnel sends people when /lite/next is not the right page. */
+export const NEXT_FALLBACK_URL = '/lite#start';
