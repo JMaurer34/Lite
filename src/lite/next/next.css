@@ -1,34 +1,46 @@
-/* /lite/next and the /lite #start block. Same fonts and colours as /lite. */
-.lt.nx { min-height: 100svh; display: flex; flex-direction: column; color: #f5f3ff; }
-.nx h1, .nx h2 { color: #f5f3ff; }
+/* /lite/next: layout only. The look comes from the /lite classes and tokens in lite.css. */
+.lt.nx { min-height: 100svh; color: #f5f3ff; }
 .nx .top a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
-.nx .top img { width: 3.25rem; }
-.nx-bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(70% 55% at 50% 0%, #2b1d73 0%, #120c36 45%, #070710 100%); }
-.nx .top, .nx-main, .nx .foot { position: relative; z-index: 1; }
-.nx-main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 7rem 1.5rem 2rem; }
-.nx-card { width: 100%; max-width: 44rem; }
-.nx-from { color: #c0b1ff; font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; }
-.nx h1 { margin-top: 0.75rem; font-family: var(--serif); font-weight: 400; font-size: 3.75rem; line-height: 1.04; letter-spacing: -0.038em; text-wrap: balance; }
-.nx-body { margin-top: 1.25rem; max-width: 34rem; color: #d6d2e8; font-size: 1.1875rem; line-height: 1.55; letter-spacing: -0.014em; text-wrap: pretty; }
-.nx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1.75rem; }
-.nx-ctas .go { min-height: 3.5rem; }
-.go--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.45); }
-.go--ghost:hover { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 0.0625rem #fff; }
-.nx-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
-.nx-small { margin-top: 1.25rem; font-size: 0.9375rem; }
-.nx-small a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #d6d2e8; text-decoration: underline; text-underline-offset: 0.25em; }
-.nx-ph { display: inline-block; margin-top: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.4rem; border: 0.0625rem dashed rgba(255,255,255,.35); color: #b9b5cd; font-size: 0.8125rem; }
-.nx .foot a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.25rem; }
+.nx-main { flex: 1; }
+.nx-hero { padding: 0; }
+.lt.nx .nx-intro { max-width: none; padding: 7rem 3rem 0; width: 64%; min-height: 25rem; box-sizing: border-box; }
+.nx-from { color: #c0b1ff; font-size: 1rem; font-weight: 500; letter-spacing: -0.012em; }
+.lt.nx .night h1 { max-width: 46rem; margin-top: 1rem; color: #f5f3ff; }
+.lt.nx .night .nx-body { max-width: 36rem; }
+.lt.nx .nx-heart { right: 5rem; top: 3.5rem; margin: 0; width: 23rem; height: 23rem; pointer-events: none; }
+.nx-actions { padding: 2.5rem 3rem 5rem; }
 
-.nx-form { display: grid; gap: 0.9rem; margin-top: 2rem; padding: 1.5rem; border-radius: 1.25rem; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.14); }
-.nx-form-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.nx-form h2, .nx-thanks h2 { font-family: var(--serif); font-weight: 400; font-size: 1.625rem; letter-spacing: -0.02em; }
-.nx-form-top .nx-ph, .nx-thanks .nx-ph { margin-top: 0; }
-.nx-form label { display: grid; gap: 0.35rem; color: #e6e3f5; font-size: 0.9375rem; font-weight: 500; }
-.nx-form input, .nx-form textarea { width: 100%; min-height: 2.75rem; padding: 0.6rem 0.8rem; border: 0.0625rem solid rgba(255,255,255,.25); border-radius: 0.6rem; background: rgba(7,7,16,.55); color: #fff; font: inherit; font-size: 1rem; }
-.nx-form textarea { resize: vertical; }
-.nx-form .go { justify-self: start; margin-top: 0.25rem; }
-.nx-thanks .nx-ph { margin-top: 0.75rem; }
+.nx-stats { display: grid; gap: 1rem; }
+.nx-saved { font-family: var(--serif); font-size: 2.5rem; font-weight: 400; line-height: 1.12; letter-spacing: -0.034em; color: #f5f3ff; }
+.nx-saved em { color: #c0b1ff; font-weight: 400; }
+.nx-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 0.5rem 0 0; }
+.lt.nx .nx-stat { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; min-width: 0; padding: 1.5rem 1.625rem; overflow-wrap: anywhere; }
+.nx-stat dt { color: #cbc6e2; font-family: "Inter", system-ui, sans-serif; font-size: 0.9688rem; line-height: 1.35; letter-spacing: -0.012em; }
+.nx-stat dd { margin: 0 0 0.375rem; font-family: var(--serif); font-size: 3rem; font-weight: 400; line-height: 1; letter-spacing: -0.038em; color: #f5f3ff; }
+.lt.nx .nx-stat-pro { --glow: 170, 143, 255; flex-direction: row; align-items: center; justify-content: flex-start; padding: 1.375rem 1.625rem; color: #f5f3ff; font-size: 1.625rem; line-height: 1.3; letter-spacing: -0.025em; }
+.nx-stat-pro strong { font-weight: 400; font-style: italic; color: #c0b1ff; }
+
+.nx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+.lt.nx .night .nx-ctas .go { margin-top: 0; min-height: 3.5rem; padding-block: 0.5rem; max-width: 100%; line-height: 1.25; }
+.nx-ph { display: inline-block; margin-top: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.4rem; border: 0.0625rem dashed rgba(255,255,255,.35); color: #b9b5cd; font-size: 0.8125rem; }
+.lt.nx .night .nx-trust { margin-top: 1.25rem; }
+.nx-walk { margin-top: 2rem; }
+
+.lt.nx .nx-section { padding-block: 6rem; }
+.nx-inner { width: 100%; max-width: 72rem; margin: 0 auto; }
+.lt.nx .dark .say h2 { color: #f5f3ff; }
+.lt.nx .nx-questions h2 { color: var(--ink); }
+.nx-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.lt.nx .nx-pro li { display: flex; align-items: center; min-height: 7.5rem; padding: 1.75rem 2rem; font-family: var(--serif); font-size: 1.75rem; font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; color: #f5f3ff; }
+.lt.nx .nx-features { background: none; }
+.lt.nx .faq.nx-faq { margin-top: 2.5rem; }
+.nx-faq details { color: var(--ink); }
+.nx-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; margin-top: 2rem; }
+.nx-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; color: var(--purple); font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
+.nx .foot { position: relative; align-items: center; margin-top: 0; background: linear-gradient(to bottom, #8367e5, #4319b8 18%, #0e0a2c 65%, #070710); padding-top: 4rem; color: #e6e3f5; }
+.nx .foot > * { position: relative; z-index: 1; }
+.nx .foot > .sky-mark { position: absolute; }
+.nx .foot a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.25rem; }
 
 /* /lite #start fallback block */
 .start-fb { padding-block: 4rem; color: #f5f3ff; }
@@ -37,62 +49,45 @@
 .start-fb p { margin-top: 0.75rem; color: #d6d2e8; font-size: 1.0625rem; line-height: 1.55; }
 .start-fb-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1rem; margin-top: 1.5rem; }
 
+@media (max-width: 1099.98px) {
+  .lt.nx .nx-intro { width: 100%; min-height: 0; padding: 5.5rem 2.5rem 0; }
+  .nx-actions { padding: 2.5rem 2.5rem 4rem; }
+  .lt.nx .nx-heart { right: -3rem; top: 1rem; width: 15rem; height: 15rem; opacity: .55; }
+}
 @media (max-width: 599.98px) {
-  .nx-main { padding: 5.5rem 1.25rem 1.5rem; align-items: flex-start; }
-  .nx h1 { font-size: 2.625rem; }
-  .nx-body { font-size: 1.0625rem; }
-  .nx-ctas .go, .nx-form .go { width: 100%; }
-  .nx-form { padding: 1.125rem; }
+  .lt.nx .nx-intro { padding: 5.75rem 1.5rem 0; }
+  .lt.nx .nx-heart { right: -5rem; top: -4rem; width: 13rem; height: 13rem; opacity: .45; }
+  .nx-actions { padding: 2rem 1.5rem 3.5rem; }
+  .nx-saved { font-size: 1.875rem; }
+  .nx-stats { gap: 0.75rem; }
+  .nx-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+  .lt.nx .nx-stat { padding: 1.125rem 1rem; border-radius: 1.125rem; }
+  .nx-stat dd { font-size: 2.375rem; }
+  .lt.nx .nx-stat-pro { padding: 1.125rem 1rem; font-size: 1.25rem; }
+  .nx-ctas { flex-direction: column; align-items: stretch; margin-top: 1.75rem; }
+  .lt.nx .night .nx-ctas .go, .nx-walk .go { width: 100%; padding-inline: 1rem; }
+  .lt.nx .nx-section { padding-block: 4rem; }
+  .nx-pro { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 2rem; }
+  .lt.nx .nx-pro li { min-height: 0; padding: 1.375rem 1.25rem; font-size: 1.375rem; border-radius: 1.125rem; }
+  .lt.nx .faq.nx-faq { margin-top: 1.75rem; }
   .start-fb-in { padding: 1.5rem 1.125rem; }
   .start-fb h2 { font-size: 2rem; }
   .start-fb-ctas .go { width: 100%; }
 }
 
-/* /lite/next: Pro details, trust line and FAQ */
-.nx .foot { align-items: center; }
-.nx .nx-qualify { display: flex; width: fit-content; max-width: 100%; margin-top: 1rem; padding: 0.25rem 0; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
-.nx-trust { margin-top: 1.25rem; color: #e6e3f5; font-size: 1rem; }
-.nx-more { margin-top: 2.5rem; }
-.nx-more > h2 { font-family: var(--serif); font-weight: 400; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.025em; color: #f5f3ff; }
-.nx-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; padding: 0; list-style: none; }
-.nx-pro li { display: flex; align-items: flex-start; gap: 0.65rem; padding: 1rem 1.125rem; border-radius: 1rem; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.14); color: #f5f3ff; line-height: 1.4; }
-.nx-pro li::before { content: ''; flex: 0 0 0.5rem; width: 0.5rem; height: 0.5rem; margin-top: 0.45rem; border-radius: 50%; background: var(--lilac); }
-.nx-faq { display: grid; gap: 0.5rem; margin-top: 1rem; }
-.nx-faq details { border-radius: 0.875rem; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.12); }
-.nx-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.75rem 1.125rem; color: #f5f3ff; font-weight: 500; line-height: 1.35; cursor: pointer; list-style: none; }
-.nx-faq summary::-webkit-details-marker { display: none; }
-.nx-faq summary span { position: relative; width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
-.nx-faq summary span::before, .nx-faq summary span::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 0.1rem; background: var(--lilac); }
-.nx-faq summary span::after { transform: rotate(90deg); }
-.nx-faq details[open] summary span::after { transform: none; }
-.nx-faq details p { padding: 0 1.125rem 1rem; color: #d6d2e8; line-height: 1.55; }
-.nx-end { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
-.nx :focus-visible { outline-color: #cfc6ff; }
+/* Closing section, like the end of /lite, so the strands have an end to wind onto */
+.lt.nx .nx-close { padding: 5rem 3rem 3rem; color: #fff; display: flex; flex-direction: column; align-items: center; }
+.nx-close-heart { position: relative; z-index: 2; width: 15rem; height: 15rem; margin-bottom: 1.5rem; }
+.lt.nx .nx-close .nx-end { margin-top: 0; }
+.lt.nx .nx-close .nx-link { color: #fff; }
+.lt.nx .foot.nx-foot { background: #070710; padding-top: 2rem; }
 @media (max-width: 599.98px) {
-  .nx-pro { grid-template-columns: 1fr; gap: 0.5rem; }
-  .nx-more { margin-top: 2rem; }
-  .nx-more > h2 { font-size: 1.625rem; }
-  .nx-thanks .nx-ph { justify-self: start; }
-}
-.lt.nx .nx-ctas a.go--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.5); }
-.lt.nx .nx-ctas a.go--ghost:hover { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 0.0625rem #fff; }
-
-.lt.nx .nx-qualify-main { width: 100%; max-width: 100%; padding-block: 0.75rem; }
-@media (min-width: 600px) {
-  .lt.nx .nx-qualify-main { width: fit-content; }
+  .lt.nx .nx-close { padding: 5rem 1.5rem 2rem; }
+  .nx-close-heart { width: 11rem; height: 11rem; }
 }
 
-/* /lite/next: anonymous usage summary from the s param */
-.nx-stats { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
-.nx-saved { font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; color: #f5f3ff; }
-.nx-saved strong { font-weight: 500; color: #cfc6ff; }
-.nx-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0; }
-.nx-stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; padding: 0.875rem 1rem; border-radius: 1rem; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.14); overflow-wrap: anywhere; }
-.nx-stat dt { color: #d6d2e8; font-size: 0.875rem; line-height: 1.35; }
-.nx-stat dd { margin: 0 0 0.25rem; font-family: var(--serif); font-size: 1.75rem; line-height: 1.15; color: #f5f3ff; }
-.nx-stat-pro { flex-direction: column; gap: 0.5rem; background: rgba(91,43,214,.28); box-shadow: inset 0 0 0 0.0625rem rgba(169,155,255,.4); color: #f5f3ff; line-height: 1.5; }
-.nx-stat-pro strong { font-weight: 600; }
-@media (max-width: 599.98px) {
-  .nx-saved { font-size: 1.3125rem; }
-  .nx-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+/* Without stats, keep the buttons directly under the lead, as on /lite */
+@media (min-width: 1100px) {
+  .lt.nx .nx-intro:has(+ .nx-actions:not(:has(.nx-stats))) { min-height: 0; }
+  .nx-actions:not(:has(.nx-stats)) { padding-top: 0; }
 }
