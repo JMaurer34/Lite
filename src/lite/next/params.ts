@@ -93,7 +93,7 @@ export const SIGNAL_COPY: Record<NextSignal, SignalCopy> = {
   },
   walkthrough: {
     headline: 'Request a Wake walkthrough',
-    body: 'Tell us a little about your business and the Wake team can walk you through it.',
+    body: 'Book a time and the Wake team can walk you through it.',
   },
   default: {
     headline: 'See what full Wake can do',
@@ -127,6 +127,6 @@ export const NEXT_FAQ = [
   },
   {
     q: 'How do I check if I qualify for a free upgrade?',
-    a: 'Select “See if I qualify for a free Wake Pro upgrade”. In this preview, that form does not send or save anything.',
+    a: 'Select “See if I qualify for a free Wake Pro upgrade” to book a time with the Wake team.',
   },
 ];

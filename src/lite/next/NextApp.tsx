@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NEXT_CTA, NEXT_FALLBACK_URL, PRIMARY_CTA, PRIVACY_URL, QUALIFY_CTA, SECONDARY_CTA } from '../lite.config';
+import { useEffect, useRef, useState } from 'react';
+import { NEXT_CTA, NEXT_FALLBACK_URL, PRIMARY_CTA, PRIVACY_URL, QUALIFY_CTA, SECONDARY_CTA, WALKTHROUGH_CTA } from '../lite.config';
+import { ctaHref } from '../lib/booking';
 import { NEXT_FAQ, PRO_FEATURES, readNextParams, SIGNAL_COPY, TRUST_LINE } from './params';
+import { COUNT_FIELDS, formatStat, minuteWord, readStats, type CountField } from './stats';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -8,80 +10,53 @@ declare global {
   interface Window { dataLayer?: Record<string, unknown>[] }
 }
 
-/* dataLayer events for /lite/next. Never put form values (name, email, notes) in an event. */
+/* dataLayer events for /lite/next. Never put personal data in an event. */
 function push(payload: Record<string, unknown>) {
   (window.dataLayer = window.dataLayer || []).push(payload);
 }
 
-/* PLACEHOLDER FORM: the walkthrough form stores nothing and sends nothing. */
-function WalkthroughForm({ onSubmit }: { onSubmit: () => void }) {
-  const [done, setDone] = useState(false);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    onSubmit();
-    setDone(true);
-  };
-  if (done) {
-    return (
-      <div className="nx-form nx-thanks" role="status" data-testid="walkthrough-thanks">
-        <h2>Thanks, this is a preview form and nothing was sent.</h2>
-        <p className="nx-ph">Placeholder form</p>
-      </div>
-    );
-  }
+function StatsBlock({ s }: { s: NonNullable<ReturnType<typeof readStats>> }) {
+  const counts = (Object.keys(COUNT_FIELDS) as CountField[]).filter((k) => s.counts[k] !== undefined);
   return (
-    <form className="nx-form" onSubmit={submit} data-placeholder="walkthrough-form" aria-labelledby="nx-form-h">
-      <div className="nx-form-top">
-        <h2 id="nx-form-h">Walkthrough request</h2>
-        <span className="nx-ph">Placeholder. Nothing is sent.</span>
-      </div>
-      <label>Name<input name="name" type="text" autoComplete="name" /></label>
-      <label>Work email<input name="email" type="email" inputMode="email" autoComplete="email" /></label>
-      <label>Company<input name="company" type="text" autoComplete="organization" /></label>
-      <label>Number of locations<input name="locations" type="number" inputMode="numeric" min={1} /></label>
-      <label>Note<textarea name="note" rows={3} /></label>
-      <button type="submit" className="go">Request walkthrough</button>
-    </form>
-  );
-}
-
-/* PLACEHOLDER FORM: the qualify form stores nothing and sends nothing. */
-function QualifyForm({ onSubmit }: { onSubmit: () => void }) {
-  const [done, setDone] = useState(false);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    onSubmit();
-    setDone(true);
-  };
-  if (done) {
-    return (
-      <div className="nx-form nx-thanks" role="status" data-testid="qualify-thanks" tabIndex={-1}>
-        <h2>Thanks, this is a preview form and nothing was sent.</h2>
-        <p className="nx-ph">Placeholder form</p>
-      </div>
-    );
-  }
-  return (
-    <form className="nx-form" onSubmit={submit} data-placeholder="qualify-form" data-testid="qualify-form" aria-labelledby="nx-qualify-h">
-      <div className="nx-form-top">
-        <h2 id="nx-qualify-h">Free Wake Pro upgrade</h2>
-        <span className="nx-ph">Placeholder. Nothing is sent or saved.</span>
-      </div>
-      <label>Work email<input name="email" type="email" inputMode="email" autoComplete="off" /></label>
-      <label>Company<input name="company" type="text" autoComplete="off" /></label>
-      <label>Number of locations<input name="locations" type="number" inputMode="numeric" min={1} /></label>
-      <label>What do you use Wake Lite for?<textarea name="usage" rows={3} /></label>
-      <button type="submit" className="go">Submit</button>
-    </form>
+    <section className="nx-stats" aria-label="Your Wake Lite usage" data-testid="stats">
+      {s.minutes_saved !== undefined && (
+        <p className="nx-saved" data-testid="stats-saved">
+          Wake Lite saved you about <strong>{formatStat(s.minutes_saved)} {minuteWord(s.minutes_saved)}</strong> (estimated)
+        </p>
+      )}
+      {counts.length > 0 && (
+        <dl className="nx-stat-grid">
+          {counts.map((k) => (
+            <div className="nx-stat" key={k} data-stat={k}>
+              <dt>{COUNT_FIELDS[k]}</dt>
+              <dd>{formatStat(s.counts[k]!)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {(s.pro_minutes_saved !== undefined || s.pro_line !== undefined) && (
+        <div className="nx-stat nx-stat-pro" data-testid="stats-pro">
+          {s.pro_minutes_saved !== undefined && (
+            <p><strong>With Pro:</strong> could have saved about {formatStat(s.pro_minutes_saved)} {minuteWord(s.pro_minutes_saved)} (estimated).</p>
+          )}
+          {s.pro_line !== undefined && (
+            <p><strong>With Pro:</strong> {s.pro_line}{/d/.test(s.pro_line) && !/estimated/i.test(s.pro_line) ? ' (estimated)' : ''}</p>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
 export default function NextApp() {
   const [p] = useState(() => readNextParams(window.location.search));
+  const [stats] = useState(() => readStats(window.location.search));
+  const [search] = useState(() => window.location.search);
   const copy = SIGNAL_COPY[p.signal];
-  const cta = NEXT_CTA[PRIMARY_CTA];
-  const upgrade = NEXT_CTA[SECONDARY_CTA];
-  const [qualifyOpen, setQualifyOpen] = useState(() => p.cta === 'qualify-free-wake-pro');
+  const cta = { ...NEXT_CTA[PRIMARY_CTA], href: ctaHref(NEXT_CTA[PRIMARY_CTA].href, search) };
+  const upgrade = { ...NEXT_CTA[SECONDARY_CTA], href: ctaHref(NEXT_CTA[SECONDARY_CTA].href, search) };
+  const qualifyHref = ctaHref(QUALIFY_CTA.href, search);
+  const walkHref = ctaHref(WALKTHROUGH_CTA.href, search);
   const main: 'go-wake-pro' | 'upgrade' | 'qualify-free-wake-pro' = p.cta === 'default' ? 'go-wake-pro' : p.cta;
   const viewed = useRef(false);
 
@@ -98,8 +73,15 @@ export default function NextApp() {
   useEffect(() => {
     if (viewed.current) return;
     viewed.current = true;
-    push({ event: 'lite_next_view', ...common(), cta_mode: PRIMARY_CTA });
-    if (p.cta === 'qualify-free-wake-pro') push({ event: 'lite_next_qualify_open', ...common(), auto: true });
+    push({ event: 'lite_next_view', ...common(), cta_mode: PRIMARY_CTA, stats_present: stats !== null });
+    if (stats) {
+      push({
+        event: 'lite_next_stats_view',
+        ...common(),
+        stat_keys: stats.keys,
+        ...(stats.minutes_saved !== undefined ? { minutes_saved: stats.minutes_saved } : {}),
+      });
+    }
     document.title = copy.headline + ' | Wake';
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -149,21 +131,20 @@ export default function NextApp() {
   );
 
   const qualifyButton = (
-    <button
+    <a
       key="qualify"
-      type="button"
       className={main === 'qualify-free-wake-pro' ? 'go nx-qualify-main' : 'nx-link nx-qualify'}
+      href={qualifyHref}
       data-testid="qualify-open"
       data-main={main === 'qualify-free-wake-pro' ? 'true' : 'false'}
-      aria-expanded={qualifyOpen}
-      aria-controls="nx-qualify"
       onClick={() => {
-        if (!qualifyOpen) push({ event: 'lite_next_qualify_open', ...common() });
-        setQualifyOpen(!qualifyOpen);
+        click(main === 'qualify-free-wake-pro' ? 'primary' : 'secondary', qualifyHref);
+        push({ event: 'lite_next_qualify_open', ...common(), href: qualifyHref });
       }}
+      {...(QUALIFY_CTA.external ? { target: '_blank', rel: 'noopener' } : {})}
     >
       {QUALIFY_CTA.label}
-    </button>
+    </a>
   );
 
   return (
@@ -180,6 +161,8 @@ export default function NextApp() {
           <h1 data-testid="headline">{copy.headline}</h1>
           <p className="nx-body">{copy.body}</p>
 
+          {stats && <StatsBlock s={stats} />}
+
           <div className="nx-ctas" data-cta={p.cta}>
             {main === 'upgrade' ? [upgradeButton, proButton]
               : main === 'qualify-free-wake-pro' ? [qualifyButton, proButton, upgradeButton]
@@ -189,15 +172,23 @@ export default function NextApp() {
           {(cta.placeholder || upgrade.placeholder) && (
             <p><span className="nx-ph">Preview: {cta.label} and {upgrade.label} links are temporary.</span></p>
           )}
-          <div id="nx-qualify">
-            {qualifyOpen && (
-              <QualifyForm onSubmit={() => push({ event: 'lite_next_qualify_submit', ...common(), placeholder: true })} />
-            )}
-          </div>
           <p className="nx-trust">{TRUST_LINE}</p>
 
           {walkthrough && (
-            <WalkthroughForm onSubmit={() => push({ event: 'lite_next_walkthrough_submit', ...common(), placeholder: true })} />
+            <div className="nx-more">
+              <a
+                className="go go--ghost"
+                href={walkHref}
+                data-testid="walkthrough-booking"
+                onClick={() => {
+                  click('secondary', walkHref);
+                  push({ event: 'lite_next_walkthrough_click', ...common(), href: walkHref });
+                }}
+                {...(WALKTHROUGH_CTA.external ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                {WALKTHROUGH_CTA.label}
+              </a>
+            </div>
           )}
 
           <section className="nx-more" aria-labelledby="nx-pro-h">

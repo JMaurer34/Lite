@@ -158,6 +158,9 @@ export const HERO: Record<string, HeroMessage> = {
    (see docs/wake-lite/funnel.md on the ace-mvp branch wake-lite-funnel).
    The main CTA is still undecided. Change PRIMARY_CTA below to swap it. */
 
+/** The Wake Intro booking on Cal.com. Every main action on /lite/next and /lite#start goes here. */
+export const BOOKING_URL = 'https://cal.com/bliztic/wake';
+
 export type CtaMode = 'pro' | 'upgrade' | 'trial' | 'demo' | 'connect';
 
 /** SWAP THE MAIN CTA HERE: 'pro' | 'upgrade' | 'trial' | 'demo' | 'connect' */
@@ -166,22 +169,19 @@ export const PRIMARY_CTA: CtaMode = 'pro';
 export interface Cta { label: string; href: string; external?: boolean; placeholder?: boolean }
 
 export const NEXT_CTA: Record<CtaMode, Cta> = {
-  // PLACEHOLDER: no Wake Pro URL exists yet. Temporary fallback is the demo booking on /hub.
-  pro: { label: 'Go Wake Pro', href: 'https://www.wakepe.com/hub', external: true, placeholder: true },
-  // PLACEHOLDER: no upgrade URL exists yet. Replace before launch.
-  upgrade: { label: 'Upgrade', href: '#upgrade-placeholder', placeholder: true },
+  pro: { label: 'Go Wake Pro', href: BOOKING_URL, external: true },
+  upgrade: { label: 'Upgrade', href: BOOKING_URL, external: true },
   // PLACEHOLDER: there is no trial signup URL yet. Replace href before using 'trial'.
   trial: { label: 'Start a Wake trial', href: '#trial-placeholder', placeholder: true },
-  // Existing Wake booking on the resource hub.
-  demo: { label: 'Book a Wake demo', href: 'https://www.wakepe.com/hub', external: true },
+  demo: { label: 'Book a Wake demo', href: BOOKING_URL, external: true },
   connect: { label: 'Connect Wake Lite', href: '/lite#connect' },
 };
 
 /** The secondary button on /lite/next */
 export const SECONDARY_CTA: CtaMode = 'upgrade';
 
-/** Third option. PLACEHOLDER: this preview form stores nothing and sends nothing. */
-export const QUALIFY_CTA = { label: 'See if I qualify for a free Wake Pro upgrade', placeholder: true };
+export const QUALIFY_CTA: Cta = { label: 'See if I qualify for a free Wake Pro upgrade', href: BOOKING_URL, external: true };
+export const WALKTHROUGH_CTA: Cta = { label: 'Book a walkthrough', href: BOOKING_URL, external: true };
 
 /** Where the funnel sends people when /lite/next is not the right page. */
 export const NEXT_FALLBACK_URL = '/lite#start';

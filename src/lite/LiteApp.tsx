@@ -4,6 +4,7 @@ import { useOpticalSizePin } from '@/hooks/useOpticalSizePin';
 import { CLIENTS, HERO, NEXT_CTA, PRIMARY_CTA, PRIVACY_URL } from './lite.config';
 import './next/next.css';
 import { getAttribution } from './lib/attribution';
+import { ctaHref } from './lib/booking';
 import { track } from './lib/analytics';
 import Heart from './components/Heart';
 import Strands, { Sky } from './components/Strands';
@@ -120,7 +121,7 @@ export default function LiteApp() {
               <button type="button" className="go" onClick={() => open('start')}>{CTA}</button>
               <a
                 className="go go--white"
-                href={NEXT_CTA[PRIMARY_CTA].href}
+                href={ctaHref(NEXT_CTA[PRIMARY_CTA].href, window.location.search)}
                 onClick={() => track('lite_wake_interest', { place: 'start' })}
                 {...(NEXT_CTA[PRIMARY_CTA].external ? { target: '_blank', rel: 'noopener' } : {})}
               >
