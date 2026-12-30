@@ -1,29 +1,31 @@
 /**
  * Anonymous usage summary in /lite/next?s=<base64url JSON>.
- * These field names are provisional: ace-mvp docs/wake-lite/funnel.md and its link builder
- * did not define this summary when the page was written.
+ * Matches ace-mvp src/wake-lite/funnel/usage-estimates.ts and docs/wake-lite/funnel.md (wire v1).
+ * The connector only sends numbers and a tool code, never free text.
  */
 const MAX_BYTES = 2048;
 const MAX_NUMBER = 1_000_000;
 
 export const COUNT_FIELDS = {
-  items_triaged: 'Items triaged',
-  issues_flagged: 'Issues flagged',
-  rows_checked: 'Rows checked',
-  locations_compared: 'Locations compared',
+  it: 'Items triaged',
+  if: 'Issues flagged',
+  cr: 'Rows checked',
+  lc: 'Locations compared',
+  bp: 'Benchmarks pulled',
+  c: 'Wake Lite uses',
 } as const;
 
 export type CountField = keyof typeof COUNT_FIELDS;
-export type NumericStat = CountField | 'minutes_saved' | 'pro_minutes_saved';
 
 export interface NextStats {
   counts: Partial<Record<CountField, number>>;
-  minutes_saved?: number;
-  /** Estimated minutes Wake Pro could have saved on the same work */
-  pro_minutes_saved?: number;
+  minutes_saved: number;
   pro_line?: string;
   keys: string[];
 }
+
+/* Same cadence as WAKE_LITE_USAGE_ESTIMATE_CONFIG in the connector */
+const DAILY_TOOLS = ['cl', 'cc'];
 
 const own = (o: Record<string, unknown>, k: string) =>
   Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
@@ -31,20 +33,6 @@ const own = (o: Record<string, unknown>, k: string) =>
 /** Out-of-range values are dropped rather than changed, so the page only shows what was sent. */
 function num(v: unknown): number | undefined {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_NUMBER ? v : undefined;
-}
-
-function plain(v: unknown): string | undefined {
-  if (typeof v !== 'string') return undefined;
-  const s = v
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ') // eslint-disable-line no-control-regex
-    .replace(/\s*[\u2013\u2014]\s*/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^with pro\s*[:,]?\s*/i, '')
-    .slice(0, 160)
-    .trim();
-  if (!s || /quickbooks|bank/i.test(s)) return undefined;
-  return s;
 }
 
 export function readStats(search: string): NextStats | null {
@@ -62,22 +50,39 @@ export function readStats(search: string): NextStats | null {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     const o = data as Record<string, unknown>;
 
-    const out: NextStats = { counts: {}, keys: [] };
-    const saved = num(own(o, 'minutes_saved'));
-    if (saved !== undefined) { out.minutes_saved = saved; out.keys.push('minutes_saved'); }
+    if (own(o, 'v') !== 1) return null;
+    const t = own(o, 't');
+    const c = num(own(o, 'c'));
+    const m = num(own(o, 'm'));
+    if (typeof t !== 'string' || t.length > 8 || c === undefined || m === undefined) return null;
+
+    const out: NextStats = { counts: {}, minutes_saved: m, keys: ['m'] };
     for (const k of Object.keys(COUNT_FIELDS) as CountField[]) {
       const v = num(own(o, k));
       if (v !== undefined) { out.counts[k] = v; out.keys.push(k); }
     }
-    const proNum = num(own(o, 'pro_minutes_saved'));
-    if (proNum !== undefined) { out.pro_minutes_saved = proNum; out.keys.push('pro_minutes_saved'); }
-    const proLine = plain(own(o, 'pro_line'));
-    if (proLine !== undefined) { out.pro_line = proLine; out.keys.push('pro_line'); }
-    return out.keys.length ? out : null;
+
+    const p = num(own(o, 'p'));
+    const locs = out.counts.lc;
+    const cadence = DAILY_TOOLS.includes(t) ? 'daily' : 'weekly';
+    if (t === 'cl' && locs !== undefined && locs >= 2) {
+      out.pro_line = 'this would run daily across all ' + formatStat(locs) + ' locations (estimated).';
+      out.keys.push('pro_line');
+    } else if (p !== undefined && p > 0) {
+      out.pro_line = m > 0
+        ? 'this would run ' + cadence + ', about ' + formatStat(m * p) + ' ' + minuteWord(m * p) + ' a month at this rate (estimated).'
+        : 'this would run ' + cadence + ' on your live data.';
+      out.keys.push('pro_line');
+    }
+    return out;
   } catch {
     return null;
   }
 }
 
-export const formatStat = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
-export const minuteWord = (n: number) => (n === 1 ? 'minute' : 'minutes');
+export function formatStat(n: number): string {
+  return n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+export function minuteWord(n: number): string {
+  return n === 1 ? 'minute' : 'minutes';
+}

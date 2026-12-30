@@ -34,14 +34,9 @@ function StatsBlock({ s }: { s: NonNullable<ReturnType<typeof readStats>> }) {
           ))}
         </dl>
       )}
-      {(s.pro_minutes_saved !== undefined || s.pro_line !== undefined) && (
+      {s.pro_line !== undefined && (
         <div className="nx-stat nx-stat-pro" data-testid="stats-pro">
-          {s.pro_minutes_saved !== undefined && (
-            <p><strong>With Pro:</strong> could have saved about {formatStat(s.pro_minutes_saved)} {minuteWord(s.pro_minutes_saved)} (estimated).</p>
-          )}
-          {s.pro_line !== undefined && (
-            <p><strong>With Pro:</strong> {s.pro_line}{/\d/.test(s.pro_line) && !/estimated/i.test(s.pro_line) ? ' (estimated)' : ''}</p>
-          )}
+          <p><strong>With Pro:</strong> {s.pro_line}</p>
         </div>
       )}
     </section>
