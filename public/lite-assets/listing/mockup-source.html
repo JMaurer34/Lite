@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { font-family: Inter, system-ui, sans-serif; background: #f4f2fb; color: #1c1a24; }
+  .app { display: grid; grid-template-columns: 240px 1fr; height: 800px; }
+  .side { background: #ece8f8; padding: 22px 18px; border-right: 1px solid #ddd6f0; }
+  .side .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .side .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .side .label { margin-top: 28px; font-size: 12px; color: #6b6680; text-transform: uppercase; letter-spacing: .06em; }
+  .side ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  .side li { padding: 8px 10px; border-radius: 8px; font-size: 14px; color: #3d3950; }
+  .side li.on { background: #fff; color: #1c1a24; }
+  .main { display: flex; flex-direction: column; background: #fbfaff; }
+  .bar { height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 28px; border-bottom: 1px solid #e7e2f4; }
+  .bar .title { font-weight: 600; }
+  .bar .appname { font-size: 13px; color: #5c5770; background: #efeafb; border-radius: 999px; padding: 5px 10px; }
+  .chat { flex: 1; padding: 28px 80px 10px; display: flex; flex-direction: column; gap: 16px; }
+  .user { align-self: flex-end; max-width: 640px; background: #5b2bd6; color: #fff; border-radius: 18px 18px 4px 18px; padding: 12px 16px; font-size: 16px; line-height: 1.45; white-space: pre-wrap; }
+  .tool { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace; font-size: 13px; color: #3b2a86; background: #ece6ff; border: 1px solid #d9d0f7; border-radius: 999px; padding: 6px 12px; }
+  .tool b { font-weight: 500; }
+  .bot { align-self: flex-start; max-width: 760px; background: #fff; border: 1px solid #e6e1f2; border-radius: 4px 18px 18px 18px; padding: 14px 18px; font-size: 16px; line-height: 1.5; }
+  .bot h4 { margin: 0 0 8px; font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 20px; }
+  .bot ol, .bot ul { margin: 6px 0 0; padding-left: 1.2rem; }
+  .bot li + li { margin-top: 4px; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+  th, td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid #eeeaf8; }
+  th { color: #5c5770; font-weight: 500; }
+  .sample { align-self: flex-start; font-size: 12px; color: #6b6680; }
+  .composer { margin: 8px 80px 26px; border: 1px solid #ddd6f0; background: #fff; border-radius: 16px; padding: 14px 16px; color: #8a859c; font-size: 15px; }
+  .mock { position: absolute; bottom: 18px; right: 18px; background: #111; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; }
+  .footlab { position: absolute; left: 258px; bottom: 8px; font-size: 12px; color: #6b6680; }
+</style>
+</head>
+<body>
+  <div class="mock">Mockup</div>
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><img src="logo-192.png" alt="" /> Wake Lite</div>
+      <div class="label">Connected tools</div>
+      <ul>
+        <li class="on">Wake Lite</li>
+        <li>triage_pasted_notes</li>
+        <li>check_cash_flow_csv</li>
+        <li>compare_locations</li>
+      </ul>
+    </aside>
+    <section class="main">
+      <div class="bar">
+        <div class="title" id="title"></div>
+        <div class="appname" id="appname"></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="composer">Ask anything</div>
+    </section>
+  </div>
+  <div class="footlab">Mockup for listing review. Sample data, not a real chat or real results.</div>
+<script>
+const scenes = {
+  triage: {
+    title: 'Weekly notes',
+    app: 'Shown as a chat in Claude',
+    user: 'Here is what happened this week:\nNorth: two call-outs, front desk closed early Tue.\nEast: supply order arrived late, two jobs pushed.\nWest: steady, one new client.\nWhat deserves my attention first?',
+    tool: 'triage_pasted_notes',
+    bot: '<h4>Top items from your notes</h4><ol><li>North: staffing gaps closed the front desk early on Tuesday.</li><li>East: a late supply order pushed two jobs.</li><li>West: steady week, one new client.</li></ol><p>Ranked from the pasted notes only. Sample data.</p>'
+  },
+  cash: {
+    title: 'Cash check',
+    app: 'Shown as a chat in ChatGPT',
+    user: 'Here is my cash CSV. What came in, what went out, and are there runway flags?\ndate,amount\n2026-12-01,4200\n2026-12-03,-1800\n2026-12-08,-950\n2026-12-12,3100',
+    tool: 'check_cash_flow_csv',
+    bot: '<h4>Cash summary</h4><table><tr><th>Money in</th><th>Money out</th><th>Net</th></tr><tr><td>7,300</td><td>2,750</td><td>4,550</td></tr></table><p>No runway-style flag in this sample. Figures are sample data.</p>'
+  },
+  locations: {
+    title: 'Location comparison',
+    app: 'Shown as a chat in Claude',
+    user: 'Compare these locations and tell me which stand out.\nlocation,jobs,revenue\nNorth,42,18600\nEast,31,12100\nWest,55,24800\nSouth,28,9900',
+    tool: 'compare_locations',
+    bot: '<h4>Compared with the median</h4><ul><li>West is above the median on jobs and revenue.</li><li>South is below the median on both.</li><li>North and East sit closer to the middle.</li></ul><p>Sample data.</p>'
+  },
+  flags: {
+    title: 'What Wake would flag',
+    app: 'Shown as a chat in ChatGPT',
+    user: 'What kinds of things would Wake flag for a multi-location business?',
+    tool: 'what_wake_would_flag',
+    bot: '<h4>Example alert types</h4><ul><li>Vendor spend that jumps</li><li>Duplicate charges</li><li>Revenue concentrated in one place</li><li>Runway getting short</li></ul><p>Examples only, not live findings. Sample data.</p>'
+  }
+};
+const id = new URLSearchParams(location.search).get('s') || 'triage';
+const s = scenes[id];
+document.getElementById('title').textContent = s.title;
+document.getElementById('appname').textContent = s.app;
+document.getElementById('chat').innerHTML =
+  '<div class="user"></div><div class="tool">Used <b></b></div><div class="bot"></div><div class="sample">Sample data</div>';
+document.querySelector('.user').textContent = s.user;
+document.querySelector('.tool b').textContent = s.tool;
+document.querySelector('.bot').innerHTML = s.bot;
+</script>
+</body>
+</html>

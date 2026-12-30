@@ -187,6 +187,8 @@ export default function LiteApp() {
       <footer className="foot">
         <Sky at="100%" bg="#070710" ink={WHITE} />
         <a href="/">Wake</a>
+        <a href="/lite/docs">Docs</a>
+        <a href="/lite/privacy">Wake Lite privacy</a>
         <a href={PRIVACY_URL}>Privacy</a>
         <span>© {new Date().getFullYear()} Wake LLC</span>
       </footer>
