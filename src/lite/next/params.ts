@@ -61,27 +61,27 @@ export interface SignalCopy { headline: string; body: string }
 export const SIGNAL_COPY: Record<NextSignal, SignalCopy> = {
   cash: {
     headline: 'Keep an eye on cash every day',
-    body: 'Wake Lite looked at the cash you shared. Full Wake connects to your QuickBooks or bank and watches cash and runway on your real books.',
+    body: 'See what needs attention and what to do next with Wake Pro.',
   },
   multi_location: {
     headline: 'See every location in one place',
-    body: 'Wake Lite compared the locations you shared. Full Wake gives you one live dashboard across all of your sites.',
+    body: 'Wake Pro brings your operation into one current picture.',
   },
   benchmarks: {
     headline: 'Benchmark your real numbers',
-    body: 'Wake Lite compared against sample ranges. Full Wake benchmarks the KPIs from your own data.',
+    body: 'Read your numbers in the context of how your organization works.',
   },
   flags: {
     headline: 'Turn these examples into live alerts',
-    body: 'Wake Lite showed examples of what Wake would flag. Full Wake can flag issues in your own transactions.',
+    body: 'Ready to see what Wake finds in your own business?',
   },
   repeat: {
     headline: 'Stop pasting the same notes',
-    body: 'You have run this triage more than once. Full Wake works from your connected data, so you do not have to paste notes each time.',
+    body: 'You come back to Wake Lite often. See what Wake Pro adds.',
   },
   near_limit: {
     headline: 'Keep going with full Wake',
-    body: 'You are close to the free daily limit in Wake Lite. Full Wake keeps working with your data past that limit.',
+    body: 'You are close to the free daily limit in Wake Lite. See what Wake Pro can do next.',
   },
   walkthrough: {
     headline: 'Request a Wake walkthrough',
@@ -89,6 +89,36 @@ export const SIGNAL_COPY: Record<NextSignal, SignalCopy> = {
   },
   default: {
     headline: 'See what full Wake can do',
-    body: 'Wake Lite is a free first look at Wake. Full Wake runs on your own data and keeps watch for you.',
+    body: 'You have tried Wake Lite. Take the next step with Wake Pro.',
   },
 };
+
+/* Source: wakepe.com home page (StorySections.tsx, GhostOrbSection.tsx) */
+export const PRO_FEATURES = [
+  'Connects to the systems you already run',
+  'A live operating picture of the organization',
+  'Signals explained in operational terms',
+  'Direction delivered where teams already work',
+];
+
+/* Source: the existing /lite hero and FAQ */
+export const TRUST_LINE = 'Organizations license Wake’s intelligence.';
+
+export const NEXT_FAQ = [
+  {
+    q: 'Can I keep using Wake Lite?',
+    a: 'Yes. Wake Lite stays free to use, and you can remove it any time, the way you would any other connection in your platform.',
+  },
+  {
+    q: 'Do I need to replace my current systems?',
+    a: 'No. Wake connects to the systems you already run.',
+  },
+  {
+    q: 'How much does Wake Pro cost?',
+    a: 'Wake is offered under a licensing model. Book a time with the Wake team to talk about your options.',
+  },
+  {
+    q: 'How do I check if I qualify for a free upgrade?',
+    a: 'Select “See if I qualify for a free Wake Pro upgrade”. In this preview, that form does not send or save anything.',
+  },
+];

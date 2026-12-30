@@ -5,12 +5,12 @@
 .nx .top img { width: 3.25rem; }
 .nx-bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(70% 55% at 50% 0%, #2b1d73 0%, #120c36 45%, #070710 100%); }
 .nx .top, .nx-main, .nx .foot { position: relative; z-index: 1; }
-.nx-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8rem 1.5rem 3rem; }
-.nx-card { width: 100%; max-width: 40rem; }
+.nx-main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 7rem 1.5rem 2rem; }
+.nx-card { width: 100%; max-width: 44rem; }
 .nx-from { color: #c0b1ff; font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; }
 .nx h1 { margin-top: 0.75rem; font-family: var(--serif); font-weight: 400; font-size: 3.75rem; line-height: 1.04; letter-spacing: -0.038em; text-wrap: balance; }
 .nx-body { margin-top: 1.25rem; max-width: 34rem; color: #d6d2e8; font-size: 1.1875rem; line-height: 1.55; letter-spacing: -0.014em; text-wrap: pretty; }
-.nx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2.25rem; }
+.nx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1.75rem; }
 .nx-ctas .go { min-height: 3.5rem; }
 .go--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.45); }
 .go--ghost:hover { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 0.0625rem #fff; }
@@ -38,7 +38,7 @@
 .start-fb-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1rem; margin-top: 1.5rem; }
 
 @media (max-width: 599.98px) {
-  .nx-main { padding: 6.5rem 1.25rem 2.5rem; align-items: flex-start; }
+  .nx-main { padding: 5.5rem 1.25rem 1.5rem; align-items: flex-start; }
   .nx h1 { font-size: 2.625rem; }
   .nx-body { font-size: 1.0625rem; }
   .nx-ctas .go, .nx-form .go { width: 100%; }
@@ -46,4 +46,31 @@
   .start-fb-in { padding: 1.5rem 1.125rem; }
   .start-fb h2 { font-size: 2rem; }
   .start-fb-ctas .go { width: 100%; }
+}
+
+/* /lite/next: Pro details, trust line and FAQ */
+.nx .foot { align-items: center; }
+.nx .nx-qualify { display: flex; width: fit-content; max-width: 100%; margin-top: 1rem; padding: 0.25rem 0; border: 0; background: none; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.nx-trust { margin-top: 1.25rem; color: #e6e3f5; font-size: 1rem; }
+.nx-more { margin-top: 2.5rem; }
+.nx-more > h2 { font-family: var(--serif); font-weight: 400; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.025em; color: #f5f3ff; }
+.nx-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; padding: 0; list-style: none; }
+.nx-pro li { display: flex; align-items: flex-start; gap: 0.65rem; padding: 1rem 1.125rem; border-radius: 1rem; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.14); color: #f5f3ff; line-height: 1.4; }
+.nx-pro li::before { content: ''; flex: 0 0 0.5rem; width: 0.5rem; height: 0.5rem; margin-top: 0.45rem; border-radius: 50%; background: var(--lilac); }
+.nx-faq { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.nx-faq details { border-radius: 0.875rem; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.12); }
+.nx-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.75rem 1.125rem; color: #f5f3ff; font-weight: 500; line-height: 1.35; cursor: pointer; list-style: none; }
+.nx-faq summary::-webkit-details-marker { display: none; }
+.nx-faq summary span { position: relative; width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+.nx-faq summary span::before, .nx-faq summary span::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 0.1rem; background: var(--lilac); }
+.nx-faq summary span::after { transform: rotate(90deg); }
+.nx-faq details[open] summary span::after { transform: none; }
+.nx-faq details p { padding: 0 1.125rem 1rem; color: #d6d2e8; line-height: 1.55; }
+.nx-end { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+.nx :focus-visible { outline-color: #cfc6ff; }
+@media (max-width: 599.98px) {
+  .nx-pro { grid-template-columns: 1fr; gap: 0.5rem; }
+  .nx-more { margin-top: 2rem; }
+  .nx-more > h2 { font-size: 1.625rem; }
+  .nx-thanks .nx-ph { justify-self: start; }
 }

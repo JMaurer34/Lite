@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NEXT_CTA, NEXT_FALLBACK_URL, PRIMARY_CTA, PRIVACY_URL } from '../lite.config';
-import { readNextParams, SIGNAL_COPY } from './params';
+import { NEXT_CTA, NEXT_FALLBACK_URL, PRIMARY_CTA, PRIVACY_URL, QUALIFY_CTA, SECONDARY_CTA } from '../lite.config';
+import { NEXT_FAQ, PRO_FEATURES, readNextParams, SIGNAL_COPY, TRUST_LINE } from './params';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -45,10 +45,43 @@ function WalkthroughForm({ onSubmit }: { onSubmit: () => void }) {
   );
 }
 
+/* PLACEHOLDER FORM: the qualify form stores nothing and sends nothing. */
+function QualifyForm({ onSubmit }: { onSubmit: () => void }) {
+  const [done, setDone] = useState(false);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    onSubmit();
+    setDone(true);
+  };
+  if (done) {
+    return (
+      <div className="nx-form nx-thanks" role="status" data-testid="qualify-thanks" tabIndex={-1}>
+        <h2>Thanks, this is a preview form and nothing was sent.</h2>
+        <p className="nx-ph">Placeholder form</p>
+      </div>
+    );
+  }
+  return (
+    <form className="nx-form" onSubmit={submit} data-placeholder="qualify-form" data-testid="qualify-form" aria-labelledby="nx-qualify-h">
+      <div className="nx-form-top">
+        <h2 id="nx-qualify-h">Free Wake Pro upgrade</h2>
+        <span className="nx-ph">Placeholder. Nothing is sent or saved.</span>
+      </div>
+      <label>Work email<input name="email" type="email" inputMode="email" autoComplete="off" /></label>
+      <label>Company<input name="company" type="text" autoComplete="off" /></label>
+      <label>Number of locations<input name="locations" type="number" inputMode="numeric" min={1} /></label>
+      <label>What do you use Wake Lite for?<textarea name="usage" rows={3} /></label>
+      <button type="submit" className="go">Submit</button>
+    </form>
+  );
+}
+
 export default function NextApp() {
   const [p] = useState(() => readNextParams(window.location.search));
   const copy = SIGNAL_COPY[p.signal];
   const cta = NEXT_CTA[PRIMARY_CTA];
+  const upgrade = NEXT_CTA[SECONDARY_CTA];
+  const [qualifyOpen, setQualifyOpen] = useState(false);
   const viewed = useRef(false);
 
   const common = () => ({
@@ -87,29 +120,91 @@ export default function NextApp() {
           <h1 data-testid="headline">{copy.headline}</h1>
           <p className="nx-body">{copy.body}</p>
 
-          {walkthrough && (
-            <WalkthroughForm onSubmit={() => push({ event: 'lite_next_walkthrough_submit', ...common(), placeholder: true })} />
-          )}
-
           <div className="nx-ctas">
             <a
-              className={walkthrough ? 'go go--ghost' : 'go'}
+              className="go"
               href={cta.href}
               data-testid="primary-cta"
               data-cta-mode={PRIMARY_CTA}
-              onClick={() => click('primary', cta.href)}
+              data-placeholder={cta.placeholder ? 'true' : undefined}
+              onClick={(e) => {
+                click('primary', cta.href);
+                push({ event: 'lite_next_pro_click', ...common(), cta_mode: PRIMARY_CTA, href: cta.href });
+                if (cta.href.startsWith('#')) e.preventDefault();
+              }}
               {...(cta.external ? { target: '_blank', rel: 'noopener' } : {})}
             >
               {cta.label}
             </a>
+            <a
+              className="go go--ghost"
+              href={upgrade.href}
+              data-testid="upgrade-cta"
+              data-placeholder={upgrade.placeholder ? 'true' : undefined}
+              onClick={(e) => {
+                click('secondary', upgrade.href);
+                push({ event: 'lite_next_upgrade_click', ...common(), href: upgrade.href });
+                if (upgrade.href.startsWith('#')) e.preventDefault();
+              }}
+              {...(upgrade.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {upgrade.label}
+            </a>
+          </div>
+          <button
+            type="button"
+            className="nx-link nx-qualify"
+            data-testid="qualify-open"
+            aria-expanded={qualifyOpen}
+            aria-controls="nx-qualify"
+            onClick={() => {
+              if (!qualifyOpen) push({ event: 'lite_next_qualify_open', ...common() });
+              setQualifyOpen(!qualifyOpen);
+            }}
+          >
+            {QUALIFY_CTA.label}
+          </button>
+          {(cta.placeholder || upgrade.placeholder) && (
+            <p><span className="nx-ph">Preview: {cta.label} and {upgrade.label} links are temporary.</span></p>
+          )}
+          <div id="nx-qualify">
+            {qualifyOpen && (
+              <QualifyForm onSubmit={() => push({ event: 'lite_next_qualify_submit', ...common(), placeholder: true })} />
+            )}
+          </div>
+          <p className="nx-trust">{TRUST_LINE}</p>
+
+          {walkthrough && (
+            <WalkthroughForm onSubmit={() => push({ event: 'lite_next_walkthrough_submit', ...common(), placeholder: true })} />
+          )}
+
+          <section className="nx-more" aria-labelledby="nx-pro-h">
+            <h2 id="nx-pro-h">What you get with Wake Pro</h2>
+            <ul className="nx-pro">
+              {PRO_FEATURES.map((f) => <li key={f}>{f}</li>)}
+            </ul>
+          </section>
+
+          <section className="nx-more" aria-labelledby="nx-faq-h">
+            <h2 id="nx-faq-h">Questions</h2>
+            <div className="nx-faq">
+              {NEXT_FAQ.map(({ q, a }) => (
+                <details key={q}>
+                  <summary>{q}<span aria-hidden="true" /></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <div className="nx-end">
             <a className="nx-link" href="/lite#connect" data-testid="connect-link" onClick={() => click('secondary', '/lite#connect')}>
               Connect Wake Lite
             </a>
+            {p.signal === 'default' && (
+              <a className="nx-link" href={NEXT_FALLBACK_URL}>Back to Wake Lite</a>
+            )}
           </div>
-          {cta.placeholder && <p className="nx-ph">Placeholder link. Trial signup is not set up yet.</p>}
-          {p.signal === 'default' && (
-            <p className="nx-small"><a href={NEXT_FALLBACK_URL}>Back to Wake Lite</a></p>
-          )}
         </div>
       </main>
       <footer className="foot">
