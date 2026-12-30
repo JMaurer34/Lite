@@ -1,8 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useReveal } from '@/hooks/useReveal';
 import { useOpticalSizePin } from '@/hooks/useOpticalSizePin';
-import { CLIENTS, HERO, PRIVACY_URL } from './lite.config';
+import { CLIENTS, HERO, NEXT_CTA, PRIMARY_CTA, PRIVACY_URL } from './lite.config';
+import './next/next.css';
 import { getAttribution } from './lib/attribution';
+import { ctaHref } from './lib/booking';
 import { track } from './lib/analytics';
 import Heart from './components/Heart';
 import Strands, { Sky } from './components/Strands';
@@ -45,7 +47,7 @@ function useSticky() {
   const [show, setShow] = useState(false);
   useEffect(() => {
     let a = true, z = false;
-    const hero = document.getElementById('start'), end = document.getElementById('get');
+    const hero = document.getElementById('top'), end = document.getElementById('get');
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.target === hero) a = e.isIntersecting; else z = e.isIntersecting; });
       setShow(!a && !z);
@@ -86,12 +88,12 @@ export default function LiteApp() {
       <div className="grain" aria-hidden="true" />
 
       <header className="top">
-        <a href="#start" aria-label="Wake Lite, top of page"><img src={`${BASE}wake-logo.png`} alt="Wake" /></a>
+        <a href="#top" aria-label="Wake Lite, top of page"><img src={`${BASE}wake-logo.png`} alt="Wake" /></a>
       </header>
 
       {/* One continuous descent. Each part opens with the thought the last one left. */}
       <main>
-        <section className="s night" id="start">
+        <section className="s night" id="top">
           <Sky at="0" bg="#070710" ink={PALE} />
           <Sky at="78%" bg="#070710" ink={PALE} />
           <Heart tone="night" incoming />
@@ -105,6 +107,27 @@ export default function LiteApp() {
               {CLIENTS.slice(0, 6).map((c) => <li key={c.id} title={c.name}><Mark client={c} plain /><span className="sr">{c.name}</span></li>)}
               <li className="fits-more">and yours</li>
             </ul>
+          </div>
+        </section>
+
+
+        {/* Fallback landing for funnel links to /lite#start (see docs/wake-lite/funnel.md in ace-mvp) */}
+        <section className="s dark start-fb" id="start">
+          <Sky at="50%" bg="#0c0924" ink={PALE} />
+          <div className="start-fb-in">
+            <h2>Start here</h2>
+            <p>Connect <Lite /> to the AI agent you already use, or take the next step with full Wake.</p>
+            <div className="start-fb-ctas">
+              <button type="button" className="go" onClick={() => open('start')}>{CTA}</button>
+              <a
+                className="go go--white"
+                href={ctaHref(NEXT_CTA[PRIMARY_CTA].href, window.location.search)}
+                onClick={() => track('lite_wake_interest', { place: 'start' })}
+                {...(NEXT_CTA[PRIMARY_CTA].external ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                {NEXT_CTA[PRIMARY_CTA].label}
+              </a>
+            </div>
           </div>
         </section>
 

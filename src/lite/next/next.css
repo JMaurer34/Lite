@@ -1,0 +1,93 @@
+/* /lite/next: layout only. The look comes from the /lite classes and tokens in lite.css. */
+.lt.nx { min-height: 100svh; color: #f5f3ff; }
+.nx .top a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
+.nx-main { flex: 1; }
+.nx-hero { padding: 0; }
+.lt.nx .nx-intro { max-width: none; padding: 7rem 3rem 0; width: 64%; min-height: 25rem; box-sizing: border-box; }
+.nx-from { color: #c0b1ff; font-size: 1rem; font-weight: 500; letter-spacing: -0.012em; }
+.lt.nx .night h1 { max-width: 46rem; margin-top: 1rem; color: #f5f3ff; }
+.lt.nx .night .nx-body { max-width: 36rem; }
+.lt.nx .nx-heart { right: 5rem; top: 3.5rem; margin: 0; width: 23rem; height: 23rem; pointer-events: none; }
+.nx-actions { padding: 2.5rem 3rem 5rem; }
+
+.nx-stats { display: grid; gap: 1rem; }
+.nx-saved { font-family: var(--serif); font-size: 2.5rem; font-weight: 400; line-height: 1.12; letter-spacing: -0.034em; color: #f5f3ff; }
+.nx-saved em { color: #c0b1ff; font-weight: 400; }
+.nx-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 0.5rem 0 0; }
+.lt.nx .nx-stat { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; min-width: 0; padding: 1.5rem 1.625rem; overflow-wrap: anywhere; }
+.nx-stat dt { color: #cbc6e2; font-family: "Inter", system-ui, sans-serif; font-size: 0.9688rem; line-height: 1.35; letter-spacing: -0.012em; }
+.nx-stat dd { margin: 0 0 0.375rem; font-family: var(--serif); font-size: 3rem; font-weight: 400; line-height: 1; letter-spacing: -0.038em; color: #f5f3ff; }
+.lt.nx .nx-stat-pro { --glow: 170, 143, 255; flex-direction: row; align-items: center; justify-content: flex-start; padding: 1.375rem 1.625rem; color: #f5f3ff; font-size: 1.625rem; line-height: 1.3; letter-spacing: -0.025em; }
+.nx-stat-pro strong { font-weight: 400; font-style: italic; color: #c0b1ff; }
+
+.nx-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+.lt.nx .night .nx-ctas .go { margin-top: 0; min-height: 3.5rem; padding-block: 0.5rem; max-width: 100%; line-height: 1.25; }
+.nx-ph { display: inline-block; margin-top: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.4rem; border: 0.0625rem dashed rgba(255,255,255,.35); color: #b9b5cd; font-size: 0.8125rem; }
+.lt.nx .night .nx-trust { margin-top: 1.25rem; }
+.nx-walk { margin-top: 2rem; }
+
+.lt.nx .nx-section { padding-block: 6rem; }
+.nx-inner { width: 100%; max-width: 72rem; margin: 0 auto; }
+.lt.nx .dark .say h2 { color: #f5f3ff; }
+.lt.nx .nx-questions h2 { color: var(--ink); }
+.nx-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.lt.nx .nx-pro li { display: flex; align-items: center; min-height: 7.5rem; padding: 1.75rem 2rem; font-family: var(--serif); font-size: 1.75rem; font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; color: #f5f3ff; }
+.lt.nx .nx-features { background: none; }
+.lt.nx .faq.nx-faq { margin-top: 2.5rem; }
+.nx-faq details { color: var(--ink); }
+.nx-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; margin-top: 2rem; }
+.nx-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; color: var(--purple); font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
+.nx .foot { position: relative; align-items: center; margin-top: 0; background: linear-gradient(to bottom, #8367e5, #4319b8 18%, #0e0a2c 65%, #070710); padding-top: 4rem; color: #e6e3f5; }
+.nx .foot > * { position: relative; z-index: 1; }
+.nx .foot > .sky-mark { position: absolute; }
+.nx .foot a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.25rem; }
+
+/* /lite #start fallback block */
+.start-fb { padding-block: 4rem; color: #f5f3ff; }
+.start-fb-in { max-width: 40rem; margin: 0 auto; padding: 2rem; border-radius: 1.5rem; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 0.0625rem rgba(255,255,255,.14); text-align: center; }
+.start-fb h2 { font-size: 2.5rem; }
+.start-fb p { margin-top: 0.75rem; color: #d6d2e8; font-size: 1.0625rem; line-height: 1.55; }
+.start-fb-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1rem; margin-top: 1.5rem; }
+
+@media (max-width: 1099.98px) {
+  .lt.nx .nx-intro { width: 100%; min-height: 0; padding: 5.5rem 2.5rem 0; }
+  .nx-actions { padding: 2.5rem 2.5rem 4rem; }
+  .lt.nx .nx-heart { right: -3rem; top: 1rem; width: 15rem; height: 15rem; opacity: .55; }
+}
+@media (max-width: 599.98px) {
+  .lt.nx .nx-intro { padding: 5.75rem 1.5rem 0; }
+  .lt.nx .nx-heart { right: -5rem; top: -4rem; width: 13rem; height: 13rem; opacity: .45; }
+  .nx-actions { padding: 2rem 1.5rem 3.5rem; }
+  .nx-saved { font-size: 1.875rem; }
+  .nx-stats { gap: 0.75rem; }
+  .nx-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+  .lt.nx .nx-stat { padding: 1.125rem 1rem; border-radius: 1.125rem; }
+  .nx-stat dd { font-size: 2.375rem; }
+  .lt.nx .nx-stat-pro { padding: 1.125rem 1rem; font-size: 1.25rem; }
+  .nx-ctas { flex-direction: column; align-items: stretch; margin-top: 1.75rem; }
+  .lt.nx .night .nx-ctas .go, .nx-walk .go { width: 100%; padding-inline: 1rem; }
+  .lt.nx .nx-section { padding-block: 4rem; }
+  .nx-pro { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 2rem; }
+  .lt.nx .nx-pro li { min-height: 0; padding: 1.375rem 1.25rem; font-size: 1.375rem; border-radius: 1.125rem; }
+  .lt.nx .faq.nx-faq { margin-top: 1.75rem; }
+  .start-fb-in { padding: 1.5rem 1.125rem; }
+  .start-fb h2 { font-size: 2rem; }
+  .start-fb-ctas .go { width: 100%; }
+}
+
+/* Closing section, like the end of /lite, so the strands have an end to wind onto */
+.lt.nx .nx-close { padding: 5rem 3rem 3rem; color: #fff; display: flex; flex-direction: column; align-items: center; }
+.nx-close-heart { position: relative; z-index: 2; width: 15rem; height: 15rem; margin-bottom: 1.5rem; }
+.lt.nx .nx-close .nx-end { margin-top: 0; }
+.lt.nx .nx-close .nx-link { color: #fff; }
+.lt.nx .foot.nx-foot { background: #070710; padding-top: 2rem; }
+@media (max-width: 599.98px) {
+  .lt.nx .nx-close { padding: 5rem 1.5rem 2rem; }
+  .nx-close-heart { width: 11rem; height: 11rem; }
+}
+
+/* Without stats, keep the buttons directly under the lead, as on /lite */
+@media (min-width: 1100px) {
+  .lt.nx .nx-intro:has(+ .nx-actions:not(:has(.nx-stats))) { min-height: 0; }
+  .nx-actions:not(:has(.nx-stats)) { padding-top: 0; }
+}

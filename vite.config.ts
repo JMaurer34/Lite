@@ -18,6 +18,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         lite: fileURLToPath(new URL('./lite/index.html', import.meta.url)),
+        liteNext: fileURLToPath(new URL('./lite/next/index.html', import.meta.url)),
       },
     },
   },

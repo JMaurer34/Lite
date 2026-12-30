@@ -153,3 +153,35 @@ export const HERO: Record<string, HeroMessage> = {
     lede: 'Wake Lite is a free first look at the intelligence organizations license from Wake, inside the AI platform you already use.',
   },
 };
+/* ── /lite/next: the page the Wake Lite funnel links to ──
+   Links look like /lite/next?tool=…&signal=…&stage=…&utm_…&ref=…
+   (see docs/wake-lite/funnel.md on the ace-mvp branch wake-lite-funnel).
+   The main CTA is still undecided. Change PRIMARY_CTA below to swap it. */
+
+/** The Wake Intro booking on Cal.com. Every main action on /lite/next and /lite#start goes here. */
+export const BOOKING_URL = 'https://cal.com/bliztic/wake';
+
+export type CtaMode = 'pro' | 'upgrade' | 'trial' | 'demo' | 'connect';
+
+/** SWAP THE MAIN CTA HERE: 'pro' | 'upgrade' | 'trial' | 'demo' | 'connect' */
+export const PRIMARY_CTA: CtaMode = 'pro';
+
+export interface Cta { label: string; href: string; external?: boolean; placeholder?: boolean }
+
+export const NEXT_CTA: Record<CtaMode, Cta> = {
+  pro: { label: 'Go Wake Pro', href: BOOKING_URL, external: true },
+  upgrade: { label: 'Upgrade', href: BOOKING_URL, external: true },
+  // PLACEHOLDER: there is no trial signup URL yet. Replace href before using 'trial'.
+  trial: { label: 'Start a Wake trial', href: '#trial-placeholder', placeholder: true },
+  demo: { label: 'Book a Wake demo', href: BOOKING_URL, external: true },
+  connect: { label: 'Connect Wake Lite', href: '/lite#connect' },
+};
+
+/** The secondary button on /lite/next */
+export const SECONDARY_CTA: CtaMode = 'upgrade';
+
+export const QUALIFY_CTA: Cta = { label: 'See if I qualify for a free Wake Pro upgrade', href: BOOKING_URL, external: true };
+export const WALKTHROUGH_CTA: Cta = { label: 'Book a walkthrough', href: BOOKING_URL, external: true };
+
+/** Where the funnel sends people when /lite/next is not the right page. */
+export const NEXT_FALLBACK_URL = '/lite#start';
