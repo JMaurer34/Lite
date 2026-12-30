@@ -8,7 +8,7 @@
   --serif: "Fraunces", "Georgia", "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-html, body { background: #f6f4ff; color: var(--ink); }
+html, body { background: #f6f4ff !important; color: var(--ink); }
 body { margin: 0; }
 
 .lp { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
