@@ -1,5 +1,5 @@
 /**
- * Reads the funnel link: /lite/next?tool=…&signal=…&stage=…&utm_…&ref=…
+ * Reads the funnel link: /lite/next?tool=…&signal=…&stage=…&utm_…&ref=…&cta=…
  * Signal names come from the Wake Lite funnel (ace-mvp, src/wake-lite/funnel/signals.ts).
  * The short names from the build brief (cash, benchmarks, flags, repeat, weekly) are accepted too.
  */
@@ -15,7 +15,12 @@ const ALIASES: Record<string, NextSignal> = {
   walkthrough: 'walkthrough',
 };
 
+/* cta values sent by the connector (ace-mvp, src/wake-lite/funnel/cta.ts) */
+const CTA_VALUES = ['qualify-free-wake-pro', 'go-wake-pro', 'upgrade'] as const;
+export type NextCta = typeof CTA_VALUES[number] | 'default';
+
 export interface NextParams {
+  cta: NextCta;
   signal: NextSignal;
   /** The signal exactly as it arrived, or null */
   signalRaw: string | null;
@@ -45,7 +50,10 @@ export function readNextParams(search: string): NextParams {
   const signalRaw = clip(q.get('signal'));
   const key = (signalRaw ?? '').toLowerCase();
   const tool = clip(q.get('tool'));
+  const ctaRaw = (clip(q.get('cta')) ?? '').toLowerCase();
+  const cta: NextCta = (CTA_VALUES as readonly string[]).includes(ctaRaw) ? ctaRaw as NextCta : 'default';
   return {
+    cta,
     signal: Object.prototype.hasOwnProperty.call(ALIASES, key) ? ALIASES[key] : 'default',
     signalRaw,
     tool,

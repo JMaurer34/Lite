@@ -81,7 +81,8 @@ export default function NextApp() {
   const copy = SIGNAL_COPY[p.signal];
   const cta = NEXT_CTA[PRIMARY_CTA];
   const upgrade = NEXT_CTA[SECONDARY_CTA];
-  const [qualifyOpen, setQualifyOpen] = useState(false);
+  const [qualifyOpen, setQualifyOpen] = useState(() => p.cta === 'qualify-free-wake-pro');
+  const main: 'go-wake-pro' | 'upgrade' | 'qualify-free-wake-pro' = p.cta === 'default' ? 'go-wake-pro' : p.cta;
   const viewed = useRef(false);
 
   const common = () => ({
@@ -91,20 +92,79 @@ export default function NextApp() {
     stage: p.stage,
     ref: p.ref,
     ...p.utm,
+    cta: p.cta,
   });
 
   useEffect(() => {
     if (viewed.current) return;
     viewed.current = true;
     push({ event: 'lite_next_view', ...common(), cta_mode: PRIMARY_CTA });
+    if (p.cta === 'qualify-free-wake-pro') push({ event: 'lite_next_qualify_open', ...common(), auto: true });
     document.title = copy.headline + ' | Wake';
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const click = (which: 'primary' | 'secondary', href: string) =>
-    push({ event: 'lite_next_cta_click', ...common(), cta: which, cta_mode: PRIMARY_CTA, href });
+    push({ event: 'lite_next_cta_click', ...common(), cta_position: which, cta_mode: PRIMARY_CTA, href });
 
   const walkthrough = p.signal === 'walkthrough';
+
+  const proButton = (
+    <a
+      key="pro"
+      className={main === 'go-wake-pro' ? 'go' : 'go go--ghost'}
+      href={cta.href}
+      data-testid="primary-cta"
+      data-cta-mode={PRIMARY_CTA}
+      data-main={main === 'go-wake-pro' ? 'true' : 'false'}
+      data-placeholder={cta.placeholder ? 'true' : undefined}
+      onClick={(e) => {
+        click(main === 'go-wake-pro' ? 'primary' : 'secondary', cta.href);
+        push({ event: 'lite_next_pro_click', ...common(), cta_mode: PRIMARY_CTA, href: cta.href });
+        if (cta.href.startsWith('#')) e.preventDefault();
+      }}
+      {...(cta.external ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      {cta.label}
+    </a>
+  );
+
+  const upgradeButton = (
+    <a
+      key="upgrade"
+      className={main === 'upgrade' ? 'go' : 'go go--ghost'}
+      href={upgrade.href}
+      data-testid="upgrade-cta"
+      data-main={main === 'upgrade' ? 'true' : 'false'}
+      data-placeholder={upgrade.placeholder ? 'true' : undefined}
+      onClick={(e) => {
+        click(main === 'upgrade' ? 'primary' : 'secondary', upgrade.href);
+        push({ event: 'lite_next_upgrade_click', ...common(), href: upgrade.href });
+        if (upgrade.href.startsWith('#')) e.preventDefault();
+      }}
+      {...(upgrade.external ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      {upgrade.label}
+    </a>
+  );
+
+  const qualifyButton = (
+    <button
+      key="qualify"
+      type="button"
+      className={main === 'qualify-free-wake-pro' ? 'go nx-qualify-main' : 'nx-link nx-qualify'}
+      data-testid="qualify-open"
+      data-main={main === 'qualify-free-wake-pro' ? 'true' : 'false'}
+      aria-expanded={qualifyOpen}
+      aria-controls="nx-qualify"
+      onClick={() => {
+        if (!qualifyOpen) push({ event: 'lite_next_qualify_open', ...common() });
+        setQualifyOpen(!qualifyOpen);
+      }}
+    >
+      {QUALIFY_CTA.label}
+    </button>
+  );
 
   return (
     <div className="lt nx">
@@ -120,50 +180,12 @@ export default function NextApp() {
           <h1 data-testid="headline">{copy.headline}</h1>
           <p className="nx-body">{copy.body}</p>
 
-          <div className="nx-ctas">
-            <a
-              className="go"
-              href={cta.href}
-              data-testid="primary-cta"
-              data-cta-mode={PRIMARY_CTA}
-              data-placeholder={cta.placeholder ? 'true' : undefined}
-              onClick={(e) => {
-                click('primary', cta.href);
-                push({ event: 'lite_next_pro_click', ...common(), cta_mode: PRIMARY_CTA, href: cta.href });
-                if (cta.href.startsWith('#')) e.preventDefault();
-              }}
-              {...(cta.external ? { target: '_blank', rel: 'noopener' } : {})}
-            >
-              {cta.label}
-            </a>
-            <a
-              className="go go--ghost"
-              href={upgrade.href}
-              data-testid="upgrade-cta"
-              data-placeholder={upgrade.placeholder ? 'true' : undefined}
-              onClick={(e) => {
-                click('secondary', upgrade.href);
-                push({ event: 'lite_next_upgrade_click', ...common(), href: upgrade.href });
-                if (upgrade.href.startsWith('#')) e.preventDefault();
-              }}
-              {...(upgrade.external ? { target: '_blank', rel: 'noopener' } : {})}
-            >
-              {upgrade.label}
-            </a>
+          <div className="nx-ctas" data-cta={p.cta}>
+            {main === 'upgrade' ? [upgradeButton, proButton]
+              : main === 'qualify-free-wake-pro' ? [qualifyButton, proButton, upgradeButton]
+              : [proButton, upgradeButton]}
           </div>
-          <button
-            type="button"
-            className="nx-link nx-qualify"
-            data-testid="qualify-open"
-            aria-expanded={qualifyOpen}
-            aria-controls="nx-qualify"
-            onClick={() => {
-              if (!qualifyOpen) push({ event: 'lite_next_qualify_open', ...common() });
-              setQualifyOpen(!qualifyOpen);
-            }}
-          >
-            {QUALIFY_CTA.label}
-          </button>
+          {main !== 'qualify-free-wake-pro' && qualifyButton}
           {(cta.placeholder || upgrade.placeholder) && (
             <p><span className="nx-ph">Preview: {cta.label} and {upgrade.label} links are temporary.</span></p>
           )}
