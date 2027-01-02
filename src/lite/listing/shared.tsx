@@ -3,8 +3,8 @@ import { PRIVACY_URL } from '../lite.config';
 
 const BASE = import.meta.env.BASE_URL;
 
-/** Placeholder support address. Grant fills in the real one before listing. */
-export const SUPPORT_PLACEHOLDER = 'support@[GRANT TO CONFIRM]';
+/** Support address, confirmed by Grant on Jan 2, 2027. */
+export const SUPPORT_EMAIL = 'support@wakepe.com';
 
 export function Confirm({ children }: { children: ReactNode }) {
   return <mark className="lp-confirm">{children}</mark>;
@@ -16,9 +16,8 @@ export function SupportBlock() {
       <h2 id="support-h">Support</h2>
       <p>
         Questions or problems with Wake Lite? Write to{' '}
-        <Confirm>{SUPPORT_PLACEHOLDER}</Confirm>
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
       </p>
-      <p className="lp-note">Placeholder. Grant fills in the support email before listing.</p>
       <p className="lp-note">Wake Lite is provided by Bliztic LLC.</p>
       <p className="lp-note">
         Include the app you use (for example Claude or ChatGPT), what you asked, and what happened.

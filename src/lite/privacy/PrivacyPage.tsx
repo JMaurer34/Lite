@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { MCP_URL, PRIVACY_URL } from '../lite.config';
-import { Confirm, ListingFooter, ListingHeader, SupportBlock, SUPPORT_PLACEHOLDER } from '../listing/shared';
+import { Confirm, ListingFooter, ListingHeader, SupportBlock, SUPPORT_EMAIL } from '../listing/shared';
 
 function C({ children }: { children: ReactNode }) {
   return <Confirm>[GRANT TO CONFIRM: {children}]</Confirm>;
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
 
         <h3>Changes and contact</h3>
         <p><C>effective date, how users will be notified of changes, and privacy contact email.</C></p>
-        <p>Support: <Confirm>{SUPPORT_PLACEHOLDER}</Confirm></p>
+        <p>Support: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
 
         <h2 id="terms">Terms of use</h2>
         <p>
