@@ -33,7 +33,7 @@ export default function PrivacyPage() {
 
         <h3>Who provides Wake Lite</h3>
         <p>
-          The product name is Wake Lite. The operator named in the server code is Bliztic LLC. Operator of full Wake: <C>entity in #193</C>
+          Wake Lite is provided by Bliztic LLC.
         </p>
         <p><C>legal entity mailing address and privacy contact email.</C></p>
 

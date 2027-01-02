@@ -19,6 +19,7 @@ export function SupportBlock() {
         <Confirm>{SUPPORT_PLACEHOLDER}</Confirm>
       </p>
       <p className="lp-note">Placeholder. Grant fills in the support email before listing.</p>
+      <p className="lp-note">Wake Lite is provided by Bliztic LLC.</p>
       <p className="lp-note">
         Include the app you use (for example Claude or ChatGPT), what you asked, and what happened.
         Please do not send account numbers or other private data.
